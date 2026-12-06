@@ -796,30 +796,35 @@
     height: 12mm;
 }
 
+/* Conteneur du sceau */
 .badge-back-logo-wrapper {
     position: absolute;
-    top: -1mm;
+    top: -2mm;
     left: 0;
+
+    width: 21mm;
+    height: 15mm;
 
     display: flex;
     align-items: center;
     justify-content: center;
-
-    width: 19mm;
-    height: 13mm;
-
+    
     overflow: visible;
 }
 
+/* Image du sceau */
 .badge-back-logo {
     display: block;
-    width: 19mm !important;
-    height: 13mm !important;
+
+    height: 15mm !important;
+    width: auto !important;
 
     max-width: none !important;
     max-height: none !important;
 
     object-fit: contain;
+    object-position: center;
+
     flex: 0 0 auto;
 }
 
