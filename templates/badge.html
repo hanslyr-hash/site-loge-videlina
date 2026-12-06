@@ -579,110 +579,158 @@
     }
 
     // =====================================================
-    // PRÉPARER LES IMAGES POUR HTML2CANVAS
-    // =====================================================
+// PRÉPARER LES IMAGES POUR HTML2CANVAS
+// =====================================================
 
-    async function preparerImagesPourCapture(element) {
-        const images = Array.from(element.querySelectorAll("img"));
+async function preparerImagesPourCapture(element) {
 
-        try {
-            for (const image of images) {
-                const sourceOriginale = image.getAttribute("src");
-                const source = image.currentSrc || image.src;
+    const images = Array.from(element.querySelectorAll("img"));
 
-                if (!source) {
-                    throw new Error(
-                        "Une image du badge n'a pas de source."
-                    );
-                }
-
-                const reponse = await fetch(source, {
-                    credentials: "same-origin",
-                    cache: "no-store"
-                });
-
-                if (!reponse.ok) {
-                    throw new Error(
-                        "Impossible de récupérer l'image : " +
-                        source +
-                        " (HTTP " +
-                        reponse.status +
-                        ")"
-                    );
-                }
-
-                const blob = await reponse.blob();
-                const urlTemporaire = URL.createObjectURL(blob);
-
-                try {
-                    const imageTest = new Image();
-                    imageTest.src = urlTemporaire;
-
-                    await attendreImage(imageTest);
-
-                    if (typeof imageTest.decode === "function") {
-                        await imageTest.decode();
-                    }
-
-                    image.dataset.sourceOriginale = sourceOriginale || "";
-                    image.dataset.urlTemporaire = urlTemporaire;
-
-                    image.src = urlTemporaire;
-
-                    await attendreImage(image);
-
-                    if (typeof image.decode === "function") {
-                        await image.decode();
-                    }
-
-                    console.log(
-                        "Image prête pour la capture :",
-                        image.className
-                    );
-
-                } catch (erreur) {
-                    URL.revokeObjectURL(urlTemporaire);
-                    throw erreur;
-                }
-            }
-
-            await new Promise(function (resolve) {
-                requestAnimationFrame(function () {
-                    requestAnimationFrame(resolve);
-                });
-            });
-
-        } catch (erreur) {
-            restaurerImagesApresCapture(element);
-            throw erreur;
-        }
-    }
-
-    // =====================================================
-    // RESTAURER LES IMAGES ORIGINALES
-    // =====================================================
-
-    function restaurerImagesApresCapture(element) {
-        const images = Array.from(
-            element.querySelectorAll("img[data-url-temporaire]")
-        );
+    try {
 
         for (const image of images) {
-            const urlTemporaire = image.dataset.urlTemporaire;
-            const sourceOriginale = image.dataset.sourceOriginale;
 
-            if (sourceOriginale) {
-                image.setAttribute("src", sourceOriginale);
+            const sourceOriginale = image.getAttribute("src") || "";
+            const srcsetOriginal = image.getAttribute("srcset");
+            const sizesOriginal = image.getAttribute("sizes");
+
+            const source = image.currentSrc || image.src;
+
+            if (!source) {
+                throw new Error("Une image du badge n'a pas de source.");
             }
 
-            delete image.dataset.sourceOriginale;
-            delete image.dataset.urlTemporaire;
+            const reponse = await fetch(source, {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
 
-            if (urlTemporaire) {
+            if (!reponse.ok) {
+                throw new Error(
+                    "Impossible de récupérer l'image : " +
+                    source +
+                    " (HTTP " + reponse.status + ")"
+                );
+            }
+
+            const blob = await reponse.blob();
+            const urlTemporaire = URL.createObjectURL(blob);
+
+            try {
+
+                const imageTest = new Image();
+
+                imageTest.src = urlTemporaire;
+
+                await attendreImage(imageTest);
+
+                if (typeof imageTest.decode === "function") {
+                    await imageTest.decode();
+                }
+
+                // Sauvegarder les attributs originaux
+                image.dataset.sourceOriginale = sourceOriginale;
+                image.dataset.srcsetOriginal = srcsetOriginal ?? "";
+                image.dataset.sizesOriginal = sizesOriginal ?? "";
+                image.dataset.urlTemporaire = urlTemporaire;
+
+                // Empêcher le navigateur de choisir une autre image
+                image.removeAttribute("srcset");
+                image.removeAttribute("sizes");
+
+                // Charger l'image préparée
+                image.src = urlTemporaire;
+
+                await attendreImage(image);
+
+                if (typeof image.decode === "function") {
+                    await image.decode();
+                }
+
+                console.log(
+                    "Image prête pour la capture :",
+                    image.className,
+                    image.naturalWidth,
+                    image.naturalHeight
+                );
+
+            } catch (erreur) {
+
                 URL.revokeObjectURL(urlTemporaire);
+
+                throw erreur;
             }
         }
+
+        // Attendre deux cycles de rendu
+        await new Promise(function (resolve) {
+
+            requestAnimationFrame(function () {
+
+                requestAnimationFrame(resolve);
+
+            });
+
+        });
+
+    } catch (erreur) {
+
+        restaurerImagesApresCapture(element);
+
+        throw erreur;
     }
+}
+
+
+// =====================================================
+// RESTAURER LES IMAGES ORIGINALES
+// =====================================================
+
+function restaurerImagesApresCapture(element) {
+
+    const images = Array.from(
+        element.querySelectorAll("img[data-url-temporaire]")
+    );
+
+    for (const image of images) {
+
+        const urlTemporaire = image.dataset.urlTemporaire;
+
+        const sourceOriginale = image.dataset.sourceOriginale;
+        const srcsetOriginal = image.dataset.srcsetOriginal;
+        const sizesOriginal = image.dataset.sizesOriginal;
+
+        // Restaurer src
+        if (sourceOriginale) {
+            image.setAttribute("src", sourceOriginale);
+        } else {
+            image.removeAttribute("src");
+        }
+
+        // Restaurer srcset
+        if (srcsetOriginal) {
+            image.setAttribute("srcset", srcsetOriginal);
+        } else {
+            image.removeAttribute("srcset");
+        }
+
+        // Restaurer sizes
+        if (sizesOriginal) {
+            image.setAttribute("sizes", sizesOriginal);
+        } else {
+            image.removeAttribute("sizes");
+        }
+
+        delete image.dataset.sourceOriginale;
+        delete image.dataset.srcsetOriginal;
+        delete image.dataset.sizesOriginal;
+        delete image.dataset.urlTemporaire;
+
+        if (urlTemporaire) {
+            URL.revokeObjectURL(urlTemporaire);
+        }
+    }
+}
 
     // =====================================================
     // AJOUTER LES MÉTADONNÉES PNG À 300 DPI
@@ -906,31 +954,7 @@ window.telechargerBadgePNG = async function (identifiant, face) {
 
             width: largeur,
             height: hauteur,
-
-            onclone: function (documentClone) {
-
-                const badgeClone =
-                    documentClone.getElementById(identifiant);
-
-                if (!badgeClone) {
-                    return;
-                }
-
-                badgeClone.style.transform = "none";
-                badgeClone.style.boxSizing = "border-box";
-
-                // Préserver les proportions des images
-                const images = badgeClone.querySelectorAll("img");
-
-                images.forEach(function (image) {
-
-                    image.style.objectFit = "contain";
-                    image.style.objectPosition = "center";
-
-                });
-
-            }
-
+            
         });
 
         if (
