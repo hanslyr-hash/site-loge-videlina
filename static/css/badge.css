@@ -476,7 +476,7 @@
 
 #badge-front .member-avatar .member-photo {
     display: block;
-    
+
     width: 100%;
     height: 100%;
     
@@ -640,7 +640,7 @@
     flex-direction: column;
     align-items: center;
 
-    width: 22mm;
+    width: 25mm;
 }
 
 .badge-qr-frame {
@@ -648,10 +648,12 @@
     align-items: center;
     justify-content: center;
 
-    width: 20mm;
-    height: 20mm;
+    box-sizing: border-box;
 
-    padding: 1mm;
+    width: 24mm;
+    height: 24mm;
+
+    padding: 0.8mm;
     overflow: hidden;
 
     border: 0.35mm solid var(--badge-gold);
@@ -661,9 +663,11 @@
 }
 
 .badge-qr {
+    display: block;
+
     width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
+    height: 100%;
+
     object-fit: contain;
 }
 
