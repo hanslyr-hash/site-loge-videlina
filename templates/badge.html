@@ -144,9 +144,9 @@
                             {{ badge.name or badge.member_name or 'Nom non renseigné' }}
                         </div>
 
-                        <!-- <div class="member-grade">
+                        <div class="member-grade">
                             {{ badge.grade or 'Grade non renseigné' }}
-                        </div> -->
+                        </div>
 
                     </div>
 
@@ -893,69 +893,59 @@
                 throw new Error("La capture du badge est vide.");
             }
 
-            // 5. Créer le PNG final.
-    
-// Dimensions souhaitées du PNG final
+           // =====================================================
+// 5. CRÉER LE PNG FINAL AUX DIMENSIONS EXACTES
+// =====================================================
+
 const LARGEUR_PNG = 1011;
-const HAUTEUR_PNG = 637;
+const HAUTEUR_PNG = 638;
 
-// Dimensions réelles de la capture HTML
-const largeurCapture = canvasCapture.width;
-const hauteurCapture = canvasCapture.height;
-
-// Calcul d'une échelle uniforme pour conserver les proportions
-const echelle = Math.min(
-    LARGEUR_PNG / largeurCapture,
-    HAUTEUR_PNG / hauteurCapture
-);
-
-const largeurRedimensionnee = Math.round(largeurCapture * echelle);
-const hauteurRedimensionnee = Math.round(hauteurCapture * echelle);
-
-// Création du canvas final
+// Créer le canvas final
 const canvasFinal = document.createElement("canvas");
+
 canvasFinal.width = LARGEUR_PNG;
 canvasFinal.height = HAUTEUR_PNG;
 
-const contexteFinal = canvasFinal.getContext("2d");
+const contexteFinal = canvasFinal.getContext("2d", {
+    alpha: false
+});
 
 if (!contexteFinal) {
     throw new Error("Impossible de créer le canvas final.");
 }
 
-// Fond blanc pour éviter la transparence autour du badge
-contexteFinal.fillStyle = "#ffffff";
-contexteFinal.fillRect(0, 0, LARGEUR_PNG, HAUTEUR_PNG);
+// Fond ivoire
+contexteFinal.fillStyle = "#fbf7ed";
 
-// Centrage sans déformation
-const positionX = Math.round(
-    (LARGEUR_PNG - largeurRedimensionnee) / 2
+contexteFinal.fillRect(
+    0,
+    0,
+    LARGEUR_PNG,
+    HAUTEUR_PNG
 );
 
-const positionY = Math.round(
-    (HAUTEUR_PNG - hauteurRedimensionnee) / 2
+// Améliorer la qualité du redimensionnement
+contexteFinal.imageSmoothingEnabled = true;
+contexteFinal.imageSmoothingQuality = "high";
+
+// Dessiner le badge sur toute la surface
+contexteFinal.drawImage(
+    canvasCapture,
+    0,
+    0,
+    LARGEUR_PNG,
+    HAUTEUR_PNG
 );
 
-// Dessin en conservant le rapport largeur/hauteur
-contexteFinal.drawImage( 
-    canvasCapture, 
-    0, 0, 
-    largeurCapture, 
-    hauteurCapture, 
-    positionX, 
-    positionY, 
-    largeurRedimensionnee, 
-    hauteurRedimensionnee 
+// Ajouter les métadonnées 300 DPI
+const blobPNG = ajouterResolutionPNG(
+    canvasFinal,
+    DPI
 );
 
-            // 6. Ajouter les métadonnées de résolution.
-            const blobPNG = ajouterResolutionPNG(canvasFinal, DPI);
-
-            if (!blobPNG || blobPNG.size === 0) {
-                throw new Error(
-                    "Le fichier PNG final est vide."
-                );
-            }
+if (!blobPNG || blobPNG.size === 0) {
+    throw new Error("Le fichier PNG final est vide.");
+}
 
             // 7. Télécharger le fichier final.
             const urlTelechargement = URL.createObjectURL(blobPNG);
