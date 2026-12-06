@@ -822,177 +822,315 @@
         });
     }
 
-    // =====================================================
-    // EXPORTER LE RECTO OU LE VERSO DU BADGE
-    // =====================================================
-
-    window.telechargerBadgePNG = async function (identifiant, face) {
-        const element = document.getElementById(identifiant);
-
-        if (!element) {
-            alert("Impossible de trouver la face du badge à exporter.");
-            return;
-        }
-
-        if (typeof html2canvas === "undefined") {
-            alert("Le module html2canvas n'a pas pu être chargé.");
-            return;
-        }
-
-        const bouton = document.activeElement;
-        const texteInitial = bouton ? bouton.textContent : "";
-
-        let imagesPreparees = false;
-
-        try {
-            if (bouton && bouton.tagName === "BUTTON") {
-                bouton.disabled = true;
-                bouton.textContent = "Préparation du badge...";
-            }
-
-            // 1. Préparer le rendu.
-            await attendreRenduComplet(element);
-
-            // 2. Préparer les images.
-            await preparerImagesPourCapture(element);
-            imagesPreparees = true;
-
-            // 3. Vérifier les dimensions.
-            const dimensions = element.getBoundingClientRect();
-
-            const largeur = dimensions.width;
-            const hauteur = dimensions.height;
-
-            if (largeur <= 0 || hauteur <= 0) {
-                throw new Error(
-                    "Les dimensions du badge sont invalides."
-                );
-            }
-
-            // 4. Capturer le badge.
-            const canvasCapture = await html2canvas(element, {
-                scale: 3,
-                useCORS: true,
-                allowTaint: false,
-                backgroundColor: "#fbf7ed",
-                logging: false,
-                imageTimeout: 20000,
-                removeContainer: true,
-                foreignObjectRendering: false,
-                scrollX: 0,
-                scrollY: 0,
-                width: largeur,
-                height: hauteur
-            });
-
-            if (
-                !canvasCapture ||
-                canvasCapture.width <= 0 ||
-                canvasCapture.height <= 0
-            ) {
-                throw new Error("La capture du badge est vide.");
-            }
-
-           // =====================================================
-// 5. CRÉER LE PNG FINAL AUX DIMENSIONS EXACTES
+// =====================================================
+// EXPORTER LE RECTO OU LE VERSO DU BADGE EN PNG
 // =====================================================
 
-const LARGEUR_PNG = 1011;
-const HAUTEUR_PNG = 638;
+window.telechargerBadgePNG = async function (identifiant, face) {
 
-// Créer le canvas final
-const canvasFinal = document.createElement("canvas");
+    const element = document.getElementById(identifiant);
 
-canvasFinal.width = LARGEUR_PNG;
-canvasFinal.height = HAUTEUR_PNG;
+    if (!element) {
+        alert("Impossible de trouver la face du badge à exporter.");
+        return;
+    }
 
-const contexteFinal = canvasFinal.getContext("2d", {
-    alpha: false
-});
+    if (typeof html2canvas === "undefined") {
+        alert("Le module html2canvas n'a pas pu être chargé.");
+        return;
+    }
 
-if (!contexteFinal) {
-    throw new Error("Impossible de créer le canvas final.");
-}
+    const bouton = document.activeElement;
+    const texteInitial = bouton ? bouton.textContent : "";
 
-// Fond ivoire
-contexteFinal.fillStyle = "#fbf7ed";
+    let imagesPreparees = false;
 
-contexteFinal.fillRect(
-    0,
-    0,
-    LARGEUR_PNG,
-    HAUTEUR_PNG
-);
+    try {
 
-// Améliorer la qualité du redimensionnement
-contexteFinal.imageSmoothingEnabled = true;
-contexteFinal.imageSmoothingQuality = "high";
+        // =====================================================
+        // 1. DÉSACTIVER LE BOUTON
+        // =====================================================
 
-// Dessiner le badge sur toute la surface
-contexteFinal.drawImage(
-    canvasCapture,
-    0,
-    0,
-    LARGEUR_PNG,
-    HAUTEUR_PNG
-);
-
-// Ajouter les métadonnées 300 DPI
-const blobPNG = ajouterResolutionPNG(
-    canvasFinal,
-    DPI
-);
-
-if (!blobPNG || blobPNG.size === 0) {
-    throw new Error("Le fichier PNG final est vide.");
-}
-
-            // 7. Télécharger le fichier final.
-            const urlTelechargement = URL.createObjectURL(blobPNG);
-            const lien = document.createElement("a");
-
-            lien.href = urlTelechargement;
-            lien.download = "VIDELINA_Badge_" + face + ".png";
-            lien.style.display = "none";
-
-            document.body.appendChild(lien);
-            lien.click();
-            lien.remove();
-
-            setTimeout(function () {
-                URL.revokeObjectURL(urlTelechargement);
-            }, 10000);
-
-            console.log("Export du badge terminé :", {
-                face: face,
-                largeur: canvasFinal.width,
-                hauteur: canvasFinal.height,
-                dpi: DPI,
-                taille: blobPNG.size
-            });
-
-        } catch (erreur) {
-            console.error(
-                "Erreur lors de l'exportation du badge :",
-                erreur
-            );
-
-            alert(
-                "L'exportation du badge a échoué.\n\n" +
-                "Détail : " + erreur.message
-            );
-
-        } finally {
-            if (imagesPreparees) {
-                restaurerImagesApresCapture(element);
-            }
-
-            if (bouton && bouton.tagName === "BUTTON") {
-                bouton.disabled = false;
-                bouton.textContent = texteInitial;
-            }
+        if (bouton && bouton.tagName === "BUTTON") {
+            bouton.disabled = true;
+            bouton.textContent = "Préparation du badge...";
         }
-    };
+
+        // =====================================================
+        // 2. ATTENDRE LE RENDU COMPLET
+        // =====================================================
+
+        await attendreRenduComplet(element);
+
+        // =====================================================
+        // 3. PRÉPARER LES IMAGES
+        // =====================================================
+
+        await preparerImagesPourCapture(element);
+        imagesPreparees = true;
+
+        // =====================================================
+        // 4. VÉRIFIER LES DIMENSIONS DU BADGE
+        // =====================================================
+
+        const dimensions = element.getBoundingClientRect();
+
+        const largeur = dimensions.width;
+        const hauteur = dimensions.height;
+
+        if (largeur <= 0 || hauteur <= 0) {
+            throw new Error("Les dimensions du badge sont invalides.");
+        }
+
+        // =====================================================
+        // 5. CAPTURER LE BADGE AVEC HTML2CANVAS
+        // =====================================================
+
+        const canvasCapture = await html2canvas(element, {
+
+            scale: 3,
+
+            useCORS: true,
+            allowTaint: false,
+
+            backgroundColor: "#fbf7ed",
+
+            logging: false,
+            imageTimeout: 20000,
+
+            removeContainer: true,
+            foreignObjectRendering: false,
+
+            scrollX: 0,
+            scrollY: 0,
+
+            width: largeur,
+            height: hauteur,
+
+            onclone: function (documentClone) {
+
+                const badgeClone =
+                    documentClone.getElementById(identifiant);
+
+                if (!badgeClone) {
+                    return;
+                }
+
+                badgeClone.style.transform = "none";
+                badgeClone.style.boxSizing = "border-box";
+
+                // Préserver les proportions des images
+                const images = badgeClone.querySelectorAll("img");
+
+                images.forEach(function (image) {
+
+                    image.style.objectFit = "contain";
+                    image.style.objectPosition = "center";
+
+                });
+
+            }
+
+        });
+
+        if (
+            !canvasCapture ||
+            canvasCapture.width <= 0 ||
+            canvasCapture.height <= 0
+        ) {
+            throw new Error("La capture du badge est vide.");
+        }
+
+        // =====================================================
+        // 6. CRÉER LE PNG FINAL
+        // DIMENSIONS : 1011 × 638 PIXELS
+        // =====================================================
+
+        const LARGEUR_PNG = 1011;
+        const HAUTEUR_PNG = 638;
+
+        const canvasFinal = document.createElement("canvas");
+
+        canvasFinal.width = LARGEUR_PNG;
+        canvasFinal.height = HAUTEUR_PNG;
+
+        const contexteFinal = canvasFinal.getContext("2d", {
+            alpha: false
+        });
+
+        if (!contexteFinal) {
+            throw new Error("Impossible de créer le canvas final.");
+        }
+
+        // Fond ivoire
+        contexteFinal.fillStyle = "#fbf7ed";
+
+        contexteFinal.fillRect(
+            0,
+            0,
+            LARGEUR_PNG,
+            HAUTEUR_PNG
+        );
+
+        // Qualité du redimensionnement
+        contexteFinal.imageSmoothingEnabled = true;
+        contexteFinal.imageSmoothingQuality = "high";
+
+        // =====================================================
+        // 7. REDIMENSIONNER SANS DÉFORMER
+        // =====================================================
+
+        const ratioCapture =
+            canvasCapture.width / canvasCapture.height;
+
+        const ratioFinal =
+            LARGEUR_PNG / HAUTEUR_PNG;
+
+        let largeurDessin;
+        let hauteurDessin;
+
+        let positionX = 0;
+        let positionY = 0;
+
+        if (ratioCapture > ratioFinal) {
+
+            largeurDessin = LARGEUR_PNG;
+
+            hauteurDessin =
+                LARGEUR_PNG / ratioCapture;
+
+            positionY =
+                (HAUTEUR_PNG - hauteurDessin) / 2;
+
+        } else {
+
+            hauteurDessin = HAUTEUR_PNG;
+
+            largeurDessin =
+                HAUTEUR_PNG * ratioCapture;
+
+            positionX =
+                (LARGEUR_PNG - largeurDessin) / 2;
+
+        }
+
+        contexteFinal.drawImage(
+            canvasCapture,
+            positionX,
+            positionY,
+            largeurDessin,
+            hauteurDessin
+        );
+
+        // =====================================================
+        // 8. AJOUTER LA RÉSOLUTION 300 DPI
+        // =====================================================
+
+        if (typeof ajouterResolutionPNG !== "function") {
+            throw new Error(
+                "La fonction ajouterResolutionPNG() est introuvable."
+            );
+        }
+
+        if (typeof DPI === "undefined") {
+            throw new Error("La constante DPI est introuvable.");
+        }
+
+        const blobPNG = ajouterResolutionPNG(
+            canvasFinal,
+            DPI
+        );
+
+        if (!blobPNG || blobPNG.size === 0) {
+            throw new Error("Le fichier PNG final est vide.");
+        }
+
+        // =====================================================
+        // 9. TÉLÉCHARGER LE FICHIER
+        // =====================================================
+
+        const urlTelechargement =
+            URL.createObjectURL(blobPNG);
+
+        const lien = document.createElement("a");
+
+        lien.href = urlTelechargement;
+
+        lien.download =
+            "VIDELINA_Badge_" + face + ".png";
+
+        lien.style.display = "none";
+
+        document.body.appendChild(lien);
+
+        lien.click();
+
+        lien.remove();
+
+        setTimeout(function () {
+
+            URL.revokeObjectURL(urlTelechargement);
+
+        }, 10000);
+
+        // =====================================================
+        // 10. CONFIRMATION DANS LA CONSOLE
+        // =====================================================
+
+        console.log("Export du badge terminé :", {
+
+            face: face,
+
+            largeur: canvasFinal.width,
+            hauteur: canvasFinal.height,
+
+            dpi: DPI,
+
+            taille: blobPNG.size
+
+        });
+
+    } catch (erreur) {
+
+        console.error(
+            "Erreur lors de l'exportation du badge :",
+            erreur
+        );
+
+        alert(
+            "L'exportation du badge a échoué.\n\n" +
+            "Détail : " + erreur.message
+        );
+
+    } finally {
+
+        // =====================================================
+        // 11. RESTAURER LES IMAGES
+        // =====================================================
+
+        if (
+            imagesPreparees &&
+            typeof restaurerImagesApresCapture === "function"
+        ) {
+
+            restaurerImagesApresCapture(element);
+
+        }
+
+        // =====================================================
+        // 12. RÉACTIVER LE BOUTON
+        // =====================================================
+
+        if (bouton && bouton.tagName === "BUTTON") {
+
+            bouton.disabled = false;
+            bouton.textContent = texteInitial;
+
+        }
+
+    }
+
+};
 
 })();
 </script>
