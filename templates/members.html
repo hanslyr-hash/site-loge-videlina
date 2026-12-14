@@ -10,6 +10,10 @@ Gestion des membres
 
 {% block content %}
 
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manage_members.css') }}">
+
+<div class="members-page">
+
 <!-- ===================================================== -->
 <!-- AJOUTER UN MEMBRE -->
 <!-- ===================================================== -->
@@ -722,45 +726,37 @@ Gestion des membres
 
                         {% if member.badge_id %}
 
-                            {% if member.badge_status == "VALIDE" %}
-
-                                <span
-                                    class="badge-status-inline badge-status-valid-inline"
-                                >
-                                    ✓ Valide
-                                </span>
-
+                            <div class="member-badge-actions">
 
                                 <a
                                     href="{{ url_for(
                                         'voir_badge',
                                         badge_id=member.badge_id
                                     ) }}"
-                                    class="btn btn-small"
+                                    class="member-badge-view"
+                                    aria-label="Consulter le badge de {{ member.name }}"
                                 >
-                                    Voir le badge
+                                    <span class="member-badge-view-icon" aria-hidden="true">↗</span>
+                                    <span>Voir le badge</span>
                                 </a>
 
+                                {% if member.badge_status == "VALIDE" %}
+                                    <span class="member-badge-status is-valid">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        Valide
+                                    </span>
+                                {% elif member.badge_status == "RÉVOQUÉ" %}
+                                    <span class="member-badge-status is-revoked">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        Révoqué
+                                    </span>
+                                {% else %}
+                                    <span class="member-badge-status is-unknown">
+                                        {{ member.badge_status or "Statut inconnu" }}
+                                    </span>
+                                {% endif %}
 
-                            {% elif member.badge_status == "RÉVOQUÉ" %}
-
-                                <span
-                                    class="badge-status-inline badge-status-revoked-inline"
-                                >
-                                    ⚠ Révoqué
-                                </span>
-
-
-                            {% else %}
-
-                                <span class="badge-status-inline">
-
-                                    {{ member.badge_status }}
-
-                                </span>
-
-                            {% endif %}
-
+                            </div>
 
                         {% else %}
 
@@ -772,14 +768,13 @@ Gestion des membres
                                 ) }}"
                                 class="badge-generate-form"
                             >
-
                                 <button
                                     type="submit"
-                                    class="btn btn-small"
+                                    class="member-badge-generate"
                                 >
+                                    <span aria-hidden="true">＋</span>
                                     Générer le badge
                                 </button>
-
                             </form>
 
                         {% endif %}
@@ -810,5 +805,7 @@ Gestion des membres
     </div>
 
 </section>
+
+</div>
 
 {% endblock %}

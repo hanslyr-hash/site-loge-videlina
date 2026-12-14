@@ -2935,6 +2935,117 @@ def regenerer_qr_badge(badge_id):
         )
     )
 
+# =========================================================
+# RÉACTIVER UN BADGE
+# =========================================================
+
+@app.route(
+    "/badge/<int:badge_id>/reactiver",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def reactiver_badge(badge_id):
+
+    database = db()
+
+    try:
+
+        badge = database.execute(
+            """
+            SELECT
+                id,
+                status
+            FROM badges
+            WHERE id = %s
+            FOR UPDATE
+            """,
+            (badge_id,),
+        ).fetchone()
+
+        if not badge:
+
+            database.rollback()
+
+            flash(
+                "Badge introuvable.",
+                "error",
+            )
+
+            return redirect(
+                url_for("manage_members")
+            )
+
+        if badge["status"] == "VALIDE":
+
+            database.rollback()
+
+            flash(
+                "Ce badge est déjà actif.",
+                "info",
+            )
+
+            return redirect(
+                url_for(
+                    "voir_badge",
+                    badge_id=badge_id,
+                )
+            )
+
+        if badge["status"] != "RÉVOQUÉ":
+
+            database.rollback()
+
+            flash(
+                "Statut du badge non reconnu.",
+                "error",
+            )
+
+            return redirect(
+                url_for(
+                    "voir_badge",
+                    badge_id=badge_id,
+                )
+            )
+
+        database.execute(
+            """
+            UPDATE badges
+            SET
+                status = 'VALIDE',
+                revoked_at = NULL
+            WHERE id = %s
+            """,
+            (badge_id,),
+        )
+
+        database.commit()
+
+        flash(
+            "Badge réactivé avec succès. "
+            "Le QR Code initial est de nouveau fonctionnel.",
+            "success",
+        )
+
+    except Exception:
+
+        database.rollback()
+
+        app.logger.exception(
+            "Erreur lors de la réactivation du badge."
+        )
+
+        flash(
+            "Une erreur est survenue lors de la réactivation.",
+            "error",
+        )
+
+    return redirect(
+        url_for(
+            "voir_badge",
+            badge_id=badge_id,
+        )
+    )
 
 # =========================================================
 # AFFICHER LE BADGE D'UN MEMBRE

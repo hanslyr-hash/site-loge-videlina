@@ -1,0 +1,141 @@
+/* VIDELINA — Gestion des membres : feuille de style dédiée */
+.members-page {
+    --burgundy: #6f1017;
+    --burgundy-dark: #3d080d;
+    --gold: #b68a3d;
+    --ink: #292321;
+    --muted: #817773;
+    --line: #eee7df;
+    --paper: #fffdf9;
+    --green: #24734c;
+    --red: #a52d36;
+    color: var(--ink);
+    width: 100%;
+}
+.members-page .panel {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: 0 8px 28px rgba(49,25,19,.055);
+    padding: clamp(18px,2.2vw,28px);
+}
+.members-page .panel h2 { color: var(--burgundy-dark); font-size: 1.25rem; margin: 0 0 20px; }
+.members-page .dashboard-grid {
+    display: grid; grid-template-columns: minmax(0,1.65fr) minmax(250px,.8fr);
+    align-items: start; gap: 22px; margin-bottom: 26px;
+}
+.members-page .admin-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px 20px; }
+.members-page .admin-form > label {
+    display: flex; flex-direction: column; gap: 8px; color: #514641; font-size: .9rem; font-weight: 600;
+}
+.members-page .admin-form input, .members-page .admin-form select,
+.members-page .table-panel select, .members-page .member-search input {
+    box-sizing: border-box; min-height: 43px; width: 100%; border: 1px solid #e5dcd3;
+    border-radius: 10px; background: #fff; color: var(--ink); padding: 10px 12px; font: inherit;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.members-page .admin-form input:focus, .members-page .admin-form select:focus,
+.members-page .table-panel select:focus, .members-page .member-search input:focus {
+    outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(182,138,61,.13);
+}
+.members-page .admin-form small { color: var(--muted); font-size: .78rem; font-weight: 400; line-height: 1.45; }
+.members-page .form-section-title { grid-column: 1/-1; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 3px; }
+.members-page .form-section-title .eyebrow { color: var(--gold); font-size: .7rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.members-page .form-section-title h3 { color: var(--burgundy-dark); margin: 5px 0; font-size: 1.05rem; }
+.members-page .form-section-title p, .members-page .note p { color: var(--muted); line-height: 1.65; font-size: .88rem; }
+.members-page .form-grid-3 { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.members-page .admin-form > button, .members-page .member-search > button {
+    min-height: 43px; border: 0; border-radius: 10px;
+    background: linear-gradient(135deg,var(--burgundy),var(--burgundy-dark));
+    color: #fff; padding: 10px 18px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 5px 13px rgba(111,16,23,.16); transition: transform .18s ease, box-shadow .18s ease;
+}
+.members-page .admin-form > button { justify-self: start; min-width: 180px; }
+.members-page .admin-form > button:hover, .members-page .member-search > button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(111,16,23,.2); }
+.members-page .note { border-top: 3px solid var(--gold); }
+.members-page .note h2::before { content: "✦"; color: var(--gold); margin-right: 9px; }
+.members-page .member-search {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 13px;
+    border: 1px solid var(--line); border-radius: 15px; background: var(--paper);
+    box-shadow: 0 5px 20px rgba(49,25,19,.035);
+}
+.members-page .search-input { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.members-page .search-input > span { font-size: 1.05rem; opacity: .65; }
+.members-page .member-search input { min-width: 0; }
+.members-page .member-search > button { white-space: nowrap; }
+.members-page .small-button {
+    display: inline-flex; justify-content: center; align-items: center; min-height: 34px;
+    border: 1px solid #e8d9c5; border-radius: 8px; background: #fffaf2; color: var(--burgundy);
+    padding: 6px 10px; font-size: .78rem; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.members-page .small-button:hover { background: #f8efdf; border-color: var(--gold); }
+.members-page .search-result { color: var(--muted); margin: 0 0 14px; font-size: .9rem; }
+.members-page .search-result strong { color: var(--burgundy); }
+.members-page .table-panel { padding: 0; overflow: hidden; }
+.members-page .panel-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 15px;
+    padding: 21px 24px; border-bottom: 1px solid var(--line);
+}
+.members-page .panel-title h2 { margin: 0; }
+.members-page .panel-title > span { border-radius: 999px; background: #f7efe3; color: #76531e; padding: 6px 11px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.members-page .table-responsive { width: 100%; overflow-x: auto; }
+.members-page table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; }
+.members-page thead th {
+    background: #faf6f0; color: #76675f; padding: 13px 14px; text-align: left;
+    font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+    white-space: nowrap; border-bottom: 1px solid var(--line);
+}
+.members-page tbody td { padding: 13px 14px; border-bottom: 1px solid #f1ece6; vertical-align: middle; font-size: .84rem; }
+.members-page tbody tr:last-child td { border-bottom: 0; }
+.members-page tbody tr:hover { background: #fffaf4; }
+.members-page .member-matricule { color: var(--burgundy); font-size: .8rem; letter-spacing: .025em; white-space: nowrap; }
+.members-page .member-list-identity { display: flex; align-items: center; gap: 11px; min-width: 190px; }
+.members-page .member-list-photo, .members-page .member-list-avatar {
+    width: 43px; height: 43px; min-width: 43px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #ead9bd; box-shadow: 0 2px 7px rgba(40,20,15,.08);
+}
+.members-page .member-list-avatar {
+    display: grid; place-items: center; background: linear-gradient(145deg,#7d1c24,#3d080d);
+    color: #fff; font-weight: 800; font-size: 1rem;
+}
+.members-page .member-name-link { color: var(--ink); text-decoration: none; }
+.members-page .member-name-link:hover { color: var(--burgundy); }
+.members-page .member-list-identity small { display: block; color: var(--muted); margin-top: 3px; font-size: .74rem; overflow-wrap: anywhere; }
+.members-page .table-panel form { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.members-page .table-panel select { width: auto; min-width: 105px; min-height: 34px; padding: 5px 8px; border-radius: 8px; font-size: .78rem; }
+.members-page .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.members-page .badge.actif { background: #eaf6ef; color: var(--green); }
+.members-page .badge.inactif, .members-page .badge.désactivé { background: #fbecee; color: var(--red); }
+.members-page .member-badge-cell { min-width: 145px; }
+.members-page .member-badge-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.members-page .member-badge-view, .members-page .member-badge-generate {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px;
+    border: 1px solid #e6d3b2; border-radius: 9px; background: linear-gradient(135deg,#fffaf1,#f7eddd);
+    color: var(--burgundy); padding: 7px 11px; font-size: .78rem; font-weight: 800;
+    text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.members-page .member-badge-view:hover, .members-page .member-badge-generate:hover {
+    transform: translateY(-1px); border-color: var(--gold); box-shadow: 0 4px 12px rgba(100,60,20,.1);
+}
+.members-page .member-badge-view-icon {
+    display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--burgundy); color: #fff; font-size: .75rem;
+}
+.members-page .member-badge-status {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+    padding: 4px 9px; font-size: .7rem; font-weight: 800; letter-spacing: .025em; white-space: nowrap;
+}
+.members-page .member-badge-status .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.members-page .member-badge-status.is-valid { background: #eaf6ef; color: var(--green); }
+.members-page .member-badge-status.is-revoked { background: #fbecee; color: var(--red); }
+.members-page .member-badge-status.is-unknown { background: #f1efed; color: #746b66; }
+.members-page .empty-state { padding: 35px 20px; color: var(--muted); text-align: center; }
+@media (max-width: 1050px) { .members-page .dashboard-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+    .members-page .admin-form, .members-page .form-grid-3 { grid-template-columns: 1fr; }
+    .members-page .member-search { align-items: stretch; flex-wrap: wrap; }
+    .members-page .search-input { flex-basis: 100%; }
+    .members-page .member-search > button, .members-page .member-search .small-button { flex: 1; }
+    .members-page .panel-title { padding: 17px; }
+}

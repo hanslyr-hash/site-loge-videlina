@@ -419,67 +419,97 @@
 
 
     <!-- =====================================================
-         GESTION ADMINISTRATIVE
-         ===================================================== -->
+     GESTION ADMINISTRATIVE
+     ===================================================== -->
 
-    {% if session.get('member_role') == 'Administrateur'
-          or session.get('member_role') == 'admin' %}
+{% if session.get('member_role') == 'Administrateur'
+      or session.get('member_role') == 'admin' %}
 
-        <section class="badge-management">
+    <section class="badge-management">
 
-            <h2>Gestion du badge</h2>
+        <h2>Gestion du badge</h2>
 
-            <p>
-                Les opérations ci-dessous modifient le badge enregistré.
-                Vérifiez votre sélection avant de continuer.
-            </p>
+        <p>
+            Les opérations ci-dessous modifient le badge enregistré.
+            Vérifiez votre sélection avant de continuer.
+        </p>
 
-            <div class="badge-management-actions">
+        <div class="badge-management-actions">
+
+            <!-- RÉGÉNÉRER LE QR CODE -->
+
+            <form
+                method="POST"
+                action="{{ url_for('regenerer_qr_badge', badge_id=badge.badge_id) }}"
+                onsubmit="return confirm('Voulez-vous vraiment générer un nouveau QR Code ? L’ancien QR Code cessera de fonctionner.');"
+            >
+
+                <button
+                    type="submit"
+                    class="badge-action-button badge-action-primary"
+                >
+                    Régénérer le QR code
+                </button>
+
+            </form>
+
+
+            <!-- SI LE BADGE EST VALIDE -->
+
+            {% if badge.badge_status == 'VALIDE' %}
 
                 <form
                     method="POST"
-                    action="{{ url_for('regenerer_qr_badge', badge_id=badge.badge_id) }}"
-                    onsubmit="return confirm('Voulez-vous vraiment régénérer le QR code de ce badge ?');"
+                    action="{{ url_for('revoquer_badge', badge_id=badge.badge_id) }}"
+                    onsubmit="return confirm('Confirmez-vous la révocation de ce badge ?');"
                 >
+
+                    <button
+                        type="submit"
+                        class="badge-action-button badge-action-danger"
+                    >
+                        Révoquer le badge
+                    </button>
+
+                </form>
+
+
+            <!-- SI LE BADGE EST RÉVOQUÉ -->
+
+            {% elif badge.badge_status == 'RÉVOQUÉ' %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('reactiver_badge', badge_id=badge.badge_id) }}"
+                    onsubmit="return confirm('Voulez-vous vraiment réactiver ce badge ? Son QR Code initial redeviendra fonctionnel.');"
+                >
+
                     <button
                         type="submit"
                         class="badge-action-button badge-action-primary"
                     >
-                        Régénérer le QR code
+                        Réactiver le badge
                     </button>
+
                 </form>
 
-
-                {% if badge.badge_status != 'RÉVOQUÉ' %}
-
-                    <form
-                        method="POST"
-                        action="{{ url_for('revoquer_badge', badge_id=badge.badge_id) }}"
-                        onsubmit="return confirm('Confirmez-vous la révocation de ce badge ?');"
-                    >
-                        <button
-                            type="submit"
-                            class="badge-action-button badge-action-danger"
-                        >
-                            Révoquer le badge
-                        </button>
-                    </form>
-
-                {% endif %}
+            {% endif %}
 
 
-                <a
-                    href="{{ url_for('manage_members') }}"
-                    class="badge-action-button"
-                >
-                    Retour aux membres
-                </a>
+            <!-- RETOUR AUX MEMBRES -->
 
-            </div>
+            <a
+                href="{{ url_for('manage_members') }}"
+                class="badge-action-button"
+            >
+                Retour aux membres
+            </a>
 
-        </section>
+        </div>
 
-    {% endif %}
+    </section>
+
+{% endif %}
 
 </div>
 
