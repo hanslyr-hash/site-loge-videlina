@@ -1,421 +1,406 @@
 {% extends "base_member.html" %}
 
 {% block title %}
-Modifier le membre | Videlina
+Modifier le dossier | VIDELINA
 {% endblock %}
 
 {% block heading %}
-Modifier le membre
+Modification du dossier individuel
 {% endblock %}
 
 {% block content %}
 
+<link rel="stylesheet" href="{{ url_for('static', filename='css/member_edit.css') }}">
+
 <section class="panel member-edit-panel">
 
-<div class="member-edit-header">
+    <header class="member-edit-header">
 
-    <div class="member-edit-avatar">
+        <div class="member-edit-avatar">
+            {% if member.photo_url %}
+                <img src="{{ member.photo_url }}" alt="Photo de {{ member.name }}">
+            {% else %}
+                <div class="member-edit-avatar-placeholder">
+                    {{ member.name[0]|upper }}
+                </div>
+            {% endif %}
+        </div>
 
-        {% if member.photo_url %}
+        <div class="member-edit-heading">
+            <p class="eyebrow">DOSSIER ADMINISTRATIF ET MAÇONNIQUE</p>
+            <h2>{{ member.name }}</h2>
+            <p class="member-matricule">
+                RLMV-{{ "%05d"|format(member.id) }}
+            </p>
+        </div>
 
-            <img
-                src="{{ member.photo_url }}"
-                alt="Photo de {{ member.name }}"
-                class="member-edit-photo"
-            >
+    </header>
 
-        {% else %}
+    <form method="POST" enctype="multipart/form-data" class="member-edit-form">
 
-            <div class="member-edit-avatar-placeholder">
-                {{ member.name[0]|upper }}
-            </div>
+        <!-- 01. COMPTE ET ACCÈS -->
 
-        {% endif %}
+        <details class="edit-section" open>
+            <summary>
+                <span>01</span>
+                Compte et accès
+            </summary>
 
-    </div>
+            <div class="edit-section-content form-grid">
 
-    <div class="member-edit-heading">
+                <div class="form-group form-group-full">
+                    <label for="name">Nom complet *</label>
+                    <input type="text" id="name" name="name"
+                           value="{{ member.name or '' }}" required>
+                </div>
 
-        <p class="eyebrow">
-            DOSSIER DU MEMBRE
-        </p>
+                <div class="form-group">
+                    <label for="email">Adresse e-mail *</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ member.email or '' }}" required>
+                </div>
 
-        <h2>
-            {{ member.name }}
-        </h2>
-
-        <p class="member-matricule">
-            RLMV-{{ "%05d"|format(member.id) }}
-        </p>
-
-    </div>
-
+                <div class="form-group">
+    <label for="fonction_loge">Fonction</label>
+    <select name="fonction_loge" id="fonction_loge">
+        <option value="">Sélectionner une fonction</option>
+        {% for fonction_option in ALLOWED_ROLES %}
+            <option value="{{ fonction_option }}"
+                {% if member.fonction_loge == fonction_option %}selected{% endif %}>
+                {{ fonction_option }}
+            </option>
+        {% endfor %}
+    </select>
 </div>
 
+                <div class="form-group">
+    <label for="grade">Grade maçonnique</label>
+    <select name="grade" id="grade" required>
+        <option value="">Sélectionner un grade</option>
+        {% for grade_option in ALLOWED_GRADES %}
+            <option value="{{ grade_option }}"
+                {% if member.grade == grade_option %}selected{% endif %}>
+                {{ grade_option }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
 
-<form
-    method="POST"
-    enctype="multipart/form-data"
-    class="member-edit-form"
->
+                <div class="form-group">
+                    <label for="status">Statut</label>
+                    <select id="status" name="status">
+                        <option value="Actif" {% if member.status == "Actif" %}selected{% endif %}>Actif</option>
+                        <option value="Inactif" {% if member.status == "Inactif" %}selected{% endif %}>Inactif</option>
+                    </select>
+                </div>
 
-    <div class="form-grid">
-
-        <!-- NOM -->
-
-        <div class="form-group form-group-full">
-
-            <label for="name">
-                Nom complet
-            </label>
-
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ member.name }}"
-                required
-            >
-
-        </div>
-
-
-        <!-- EMAIL -->
-
-        <div class="form-group">
-
-            <label for="email">
-                Adresse e-mail
-            </label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ member.email }}"
-                required
-            >
-
-        </div>
-
-
-        <!-- RÔLE -->
-
-        <div class="form-group">
-
-            <label for="role">
-                Fonction
-            </label>
-
-            <select
-                id="role"
-                name="role"
-            >
-
-                {% for role in ALLOWED_ROLES %}
-
-                    <option
-                        value="{{ role }}"
-                        {% if member.role == role %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ role }}
-                    </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-
-        <!-- GRADE -->
-
-        <div class="form-group">
-
-            <label for="grade">
-                Grade
-            </label>
-
-            <select
-                id="grade"
-                name="grade"
-            >
-
-                {% for grade in ALLOWED_GRADES %}
-
-                    <option
-                        value="{{ grade }}"
-                        {% if member.grade == grade %}
-                            selected
-                        {% endif %}
-                    >
-                        {{ grade }}
-                    </option>
-
-                {% endfor %}
-
-            </select>
-
-        </div>
-
-
-        <!-- STATUT -->
-
-        <div class="form-group">
-
-            <label for="status">
-                Statut
-            </label>
-
-            <select
-                id="status"
-                name="status"
-            >
-
-                <option
-                    value="Actif"
-                    {% if member.status == "Actif" %}
-                        selected
-                    {% endif %}
-                >
-                    Actif
-                </option>
-
-                <option
-                    value="Inactif"
-                    {% if member.status == "Inactif" %}
-                        selected
-                    {% endif %}
-                >
-                    Inactif
-                </option>
-
-            </select>
-
-        </div>
-
-    </div>
-
-
-    <!-- ============================================= -->
-    <!-- DATES INITIATIQUES -->
-    <!-- ============================================= -->
-
-    <div class="member-edit-section">
-
-        <div class="member-edit-section-heading">
-
-            <p class="eyebrow">
-                PARCOURS INITIATIQUE
-            </p>
-
-            <h3>
-                Dates maçonniques
-            </h3>
-
-        </div>
-
-
-        <div class="form-grid">
-
-            <!-- INITIATION -->
-
-            <div class="form-group">
-
-                <label for="date_initiation">
-                    Date d'initiation
-                </label>
-
-                <input
-                    type="date"
-                    id="date_initiation"
-                    name="date_initiation"
-                    value="{% if member.date_initiation %}{{ member.date_initiation.strftime('%Y-%m-%d') }}{% endif %}"
-                >
-
-                <small>
-                    Réception au grade d'Apprenti.
-                </small>
+                <div class="form-group">
+                    <label>Matricule</label>
+                    <input type="text"
+                           value="RLMV-{{ '%05d'|format(member.id) }}"
+                           readonly>
+                </div>
 
             </div>
+        </details>
 
+        <!-- 02. IDENTITÉ CIVILE -->
 
-            <!-- AUGMENTATION -->
+        <details class="edit-section">
+            <summary>
+                <span>02</span>
+                Identité civile
+            </summary>
 
-            <div class="form-group">
+            <div class="edit-section-content form-grid">
 
-                <label for="date_augmentation">
-                    Date d'augmentation
-                </label>
+                <div class="form-group">
+                    <label for="date_naissance">Date de naissance</label>
+                    <input type="date" id="date_naissance" name="date_naissance"
+                           value="{{ member.date_naissance or '' }}">
+                </div>
 
-                <input
-                    type="date"
-                    id="date_augmentation"
-                    name="date_augmentation"
-                    value="{% if member.date_augmentation %}{{ member.date_augmentation.strftime('%Y-%m-%d') }}{% endif %}"
-                >
+                <div class="form-group">
+                    <label for="lieu_naissance">Lieu de naissance</label>
+                    <input type="text" id="lieu_naissance" name="lieu_naissance"
+                           value="{{ member.lieu_naissance or '' }}">
+                </div>
 
-                <small>
-                    Passage au grade de Compagnon.
-                </small>
+                <div class="form-group">
+                    <label for="sexe">Sexe</label>
+                    <select id="sexe" name="sexe">
+                        <option value="">Non renseigné</option>
+                        <option value="Masculin" {% if member.sexe == "Masculin" %}selected{% endif %}>Masculin</option>
+                        <option value="Féminin" {% if member.sexe == "Féminin" %}selected{% endif %}>Féminin</option>
+                        <option value="Autre" {% if member.sexe == "Autre" %}selected{% endif %}>Autre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="nationalite">Nationalité</label>
+                    <input type="text" id="nationalite" name="nationalite"
+                           value="{{ member.nationalite or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="etat_civil">État civil</label>
+                    <select id="etat_civil" name="etat_civil">
+                        {% for valeur in ["", "Célibataire", "Marié(e)", "Divorcé(e)", "Veuf/Veuve", "Union libre"] %}
+                            <option value="{{ valeur }}"
+                                {% if member.etat_civil == valeur %}selected{% endif %}>
+                                {{ valeur or "Non renseigné" }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
             </div>
+        </details>
 
+        <!-- 03. COORDONNÉES -->
 
-            <!-- ÉLÉVATION -->
+        <details class="edit-section">
+            <summary>
+                <span>03</span>
+                Coordonnées personnelles
+            </summary>
 
-            <div class="form-group">
+            <div class="edit-section-content form-grid">
 
-                <label for="date_elevation">
-                    Date d'élévation
-                </label>
+                <div class="form-group form-group-full">
+                    <label for="adresse">Adresse complète</label>
+                    <textarea id="adresse" name="adresse">{{ member.adresse or '' }}</textarea>
+                </div>
 
-                <input
-                    type="date"
-                    id="date_elevation"
-                    name="date_elevation"
-                    value="{% if member.date_elevation %}{{ member.date_elevation.strftime('%Y-%m-%d') }}{% endif %}"
-                >
+                <div class="form-group">
+                    <label for="commune">Commune</label>
+                    <input type="text" id="commune" name="commune"
+                           value="{{ member.commune or '' }}">
+                </div>
 
-                <small>
-                    Élévation au grade de Maître.
-                </small>
+                <div class="form-group">
+                    <label for="departement">Département</label>
+                    <input type="text" id="departement" name="departement"
+                           value="{{ member.departement or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="telephone">Téléphone principal</label>
+                    <input type="tel" id="telephone" name="telephone"
+                           value="{{ member.telephone or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="telephone_secondaire">Téléphone secondaire</label>
+                    <input type="tel" id="telephone_secondaire" name="telephone_secondaire"
+                           value="{{ member.telephone_secondaire or '' }}">
+                </div>
 
             </div>
+        </details>
 
-        </div>
+        <!-- 04. SITUATION PROFESSIONNELLE -->
 
-    </div>
+        <details class="edit-section">
+            <summary>
+                <span>04</span>
+                Situation professionnelle
+            </summary>
 
+            <div class="edit-section-content form-grid">
 
-    <!-- ============================================= -->
-    <!-- PHOTO -->
-    <!-- ============================================= -->
+                <div class="form-group">
+                    <label for="profession">Profession</label>
+                    <input type="text" id="profession" name="profession"
+                           value="{{ member.profession or '' }}">
+                </div>
 
-    <div class="member-edit-section">
+                <div class="form-group">
+                    <label for="employeur">Employeur</label>
+                    <input type="text" id="employeur" name="employeur"
+                           value="{{ member.employeur or '' }}">
+                </div>
 
-        <div class="member-edit-section-heading">
+                <div class="form-group">
+                    <label for="fonction_professionnelle">Fonction professionnelle</label>
+                    <input type="text" id="fonction_professionnelle"
+                           name="fonction_professionnelle"
+                           value="{{ member.fonction_professionnelle or '' }}">
+                </div>
 
-            <p class="eyebrow">
-                IDENTITÉ VISUELLE
-            </p>
+                <div class="form-group">
+                    <label for="telephone_professionnel">Téléphone professionnel</label>
+                    <input type="tel" id="telephone_professionnel"
+                           name="telephone_professionnel"
+                           value="{{ member.telephone_professionnel or '' }}">
+                </div>
 
-            <h3>
+                <div class="form-group form-group-full">
+                    <label for="adresse_professionnelle">Adresse professionnelle</label>
+                    <textarea id="adresse_professionnelle"
+                              name="adresse_professionnelle">{{ member.adresse_professionnelle or '' }}</textarea>
+                </div>
+
+            </div>
+        </details>
+
+        <!-- 05. PARCOURS MAÇONNIQUE -->
+
+        <details class="edit-section">
+            <summary>
+                <span>05</span>
+                Parcours maçonnique
+            </summary>
+
+            <div class="edit-section-content form-grid">
+
+                <div class="form-group">
+                    <label for="loge_initiation">Loge d'initiation</label>
+                    <input type="text" id="loge_initiation" name="loge_initiation"
+                           value="{{ member.loge_initiation or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="loge_origine">Loge d'origine</label>
+                    <input type="text" id="loge_origine" name="loge_origine"
+                           value="{{ member.loge_origine or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_affiliation">Date d'affiliation</label>
+                    <input type="date" id="date_affiliation" name="date_affiliation"
+                           value="{{ member.date_affiliation or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_initiation">Date d'initiation</label>
+                    <input type="date" id="date_initiation" name="date_initiation"
+                           value="{{ member.date_initiation or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_augmentation">Date d'augmentation</label>
+                    <input type="date" id="date_augmentation" name="date_augmentation"
+                           value="{{ member.date_augmentation or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_elevation">Date d'élévation</label>
+                    <input type="date" id="date_elevation" name="date_elevation"
+                           value="{{ member.date_elevation or '' }}">
+                </div>
+
+            </div>
+        </details>
+
+        <!-- 06. RESPONSABILITÉS -->
+
+        <details class="edit-section">
+            <summary>
+                <span>06</span>
+                Responsabilités maçonniques
+            </summary>
+
+            <div class="edit-section-content form-grid">
+
+                <div class="form-group form-group-full">
+                    <label for="fonctions_actuelles">Fonctions actuelles</label>
+                    <textarea id="fonctions_actuelles"
+                              name="fonctions_actuelles">{{ member.fonctions_actuelles or '' }}</textarea>
+                </div>
+
+                <div class="form-group form-group-full">
+                    <label for="anciennes_fonctions">Anciennes fonctions</label>
+                    <textarea id="anciennes_fonctions"
+                              name="anciennes_fonctions">{{ member.anciennes_fonctions or '' }}</textarea>
+                </div>
+
+            </div>
+        </details>
+
+        <!-- 07. ADMINISTRATION ET URGENCE -->
+
+        <details class="edit-section">
+            <summary>
+                <span>07</span>
+                Informations administratives et contact d'urgence
+            </summary>
+
+            <div class="edit-section-content form-grid">
+
+                <div class="form-group">
+                    <label for="date_inscription">Date d'inscription</label>
+                    <input type="date" id="date_inscription" name="date_inscription"
+                           value="{{ member.date_inscription or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_urgence_nom">Nom du contact d'urgence</label>
+                    <input type="text" id="contact_urgence_nom"
+                           name="contact_urgence_nom"
+                           value="{{ member.contact_urgence_nom or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_urgence_telephone">Téléphone d'urgence</label>
+                    <input type="tel" id="contact_urgence_telephone"
+                           name="contact_urgence_telephone"
+                           value="{{ member.contact_urgence_telephone or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_urgence_relation">Lien avec le membre</label>
+                    <input type="text" id="contact_urgence_relation"
+                           name="contact_urgence_relation"
+                           value="{{ member.contact_urgence_relation or '' }}">
+                </div>
+
+            </div>
+        </details>
+
+        <!-- PHOTO -->
+
+        <details class="edit-section">
+            <summary>
+                <span>08</span>
                 Photo du membre
-            </h3>
+            </summary>
 
-        </div>
+            <div class="edit-section-content">
 
-
-        <div class="photo-upload-box">
-
-            {% if member.photo_url %}
-
-                <div class="current-photo">
-
-                    <img
-                        src="{{ member.photo_url }}"
-                        alt="Photo actuelle de {{ member.name }}"
-                    >
-
-                    <div>
-
-                        <strong>
-                            Photo actuelle
-                        </strong>
-
-                        <p>
-                            Sélectionnez une nouvelle photo
-                            uniquement si vous souhaitez
-                            la remplacer.
-                        </p>
-
+                {% if member.photo_url %}
+                    <div class="current-photo">
+                        <img src="{{ member.photo_url }}" alt="Photo actuelle">
+                        <p>Une photo existe déjà. Sélectionnez un fichier uniquement pour la remplacer.</p>
                     </div>
+                {% endif %}
 
+                <div class="form-group">
+                    <label for="photo">Nouvelle photo</label>
+                    <input type="file" id="photo" name="photo"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <small>JPG, JPEG, PNG ou WEBP — maximum 5 Mo.</small>
                 </div>
-
-            {% else %}
-
-                <div class="current-photo">
-
-                    <div class="member-edit-avatar-placeholder">
-                        {{ member.name[0]|upper }}
-                    </div>
-
-                    <div>
-
-                        <strong>
-                            Aucune photo enregistrée
-                        </strong>
-
-                        <p>
-                            Un avatar sera utilisé automatiquement
-                            si aucune photo n'est fournie.
-                        </p>
-
-                    </div>
-
-                </div>
-
-            {% endif %}
-
-
-            <div class="form-group">
-
-                <label for="photo">
-                    {% if member.photo_url %}
-                        Remplacer la photo
-                    {% else %}
-                        Ajouter une photo
-                    {% endif %}
-                </label>
-
-                <input
-                    type="file"
-                    id="photo"
-                    name="photo"
-                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                >
-
-                <small>
-                    Formats acceptés : JPG, JPEG, PNG ou WEBP.
-                    Taille maximale : 5 Mo.
-                    La photo sera automatiquement recadrée
-                    au format portrait.
-                </small>
 
             </div>
+        </details>
+
+        <!-- ACTIONS -->
+
+        <div class="member-edit-actions">
+
+            <a href="{{ url_for('member_detail', member_id=member.id) }}"
+               class="btn btn-secondary">
+                Annuler
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Enregistrer le dossier
+            </button>
 
         </div>
 
-    </div>
-
-
-    <!-- ============================================= -->
-    <!-- ACTIONS -->
-    <!-- ============================================= -->
-
-    <div class="member-edit-actions">
-
-        <a
-            href="{{ url_for('member_detail', member_id=member.id) }}"
-            class="btn btn-secondary"
-        >
-            Annuler
-        </a>
-
-        <button
-            type="submit"
-            class="btn btn-primary"
-        >
-            Enregistrer les modifications
-        </button>
-
-    </div>
-
-</form>
+    </form>
 
 </section>
 

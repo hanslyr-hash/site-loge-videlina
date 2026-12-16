@@ -3,15 +3,9 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>
-        {% block title %}
-            Espace membre | Videlina
-        {% endblock %}
-    </title>
+    <title>{% block title %}Espace membre | Videlina{% endblock %}</title>
 
     <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&display=swap"
@@ -21,18 +15,14 @@
         rel="stylesheet"
         href="{{ url_for('static', filename='member.css') }}">
 
+    {# Feuille nécessaire aux pages de badges qui héritent de ce modèle. #}
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/badge.css') }}"
->
+        href="{{ url_for('static', filename='css/badge.css') }}">
 </head>
 
 <body>
-
-    <!-- =====================================================
-         BOUTON MENU MOBILE
-         ===================================================== -->
-
+    <!-- Bouton d'ouverture du menu sur mobile -->
     <button
         type="button"
         class="mobile-menu-button"
@@ -47,32 +37,17 @@
 
     </button>
 
-
-    <!-- =====================================================
-         VOILE MOBILE
-         ===================================================== -->
-
+    <!-- Voile de fermeture du menu mobile -->
     <div
         class="mobile-menu-overlay"
         id="mobile-menu-overlay"
         aria-hidden="true">
     </div>
 
-
-    <!-- =====================================================
-         SIDEBAR — ESPACE MEMBRE
-         ===================================================== -->
-
+    <!-- Navigation latérale -->
     <aside id="member-sidebar">
-
-        <!-- MARQUE -->
-
-        <a
-            class="member-brand"
-            href="{{ url_for('dashboard') }}">
-
-            <span>V</span>
-
+        <a class="member-brand" href="{{ url_for('dashboard') }}">
+            <span aria-hidden="true">V</span>
             <b>
                 VIDELINA
                 <small>ESPACE MEMBRE</small>
@@ -81,9 +56,9 @@
         </a>
 
 
-        <!-- BOUTON FERMER MOBILE -->
-
+        
         <button
+
             type="button"
             class="mobile-menu-close"
             id="mobile-menu-close"
@@ -93,176 +68,135 @@
 
         </button>
 
+        <nav class="sidebar-navigation" aria-label="Navigation principale">
+            <p class="sidebar-section-label">ESPACE PERSONNEL</p>
 
-        <!-- MENU -->
-
-        <nav>
-
-            <a href="{{ url_for('dashboard') }}">
-                Tableau de bord
-            </a>
-
-
-            {% if session.member_role == 'Administrateur' %}
-
-            <a href="{{ url_for('manage_members') }}">
-                Membres
-            </a>
-
+            {% if session.get('member_id') %}
+                <a
+                    href="{{ url_for('member_detail', member_id=session.get('member_id')) }}"
+                    class="sidebar-link sidebar-link-featured">
+                    <span class="nav-icon" aria-hidden="true">♙</span>
+                    <span>Mon dossier</span>
+                    <span class="nav-arrow" aria-hidden="true">›</span>
+                </a>
             {% endif %}
 
-
-            <a href="{{ url_for('manage_meetings') }}">
-                Réunions
+            <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span>Tableau de bord</span>
             </a>
 
-
-            <a href="{{ url_for('manage_documents') }}">
-                Documents
+            <a href="{{ url_for('change_password') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">◆</span>
+                <span>Changer mon mot de passe</span>
             </a>
 
+            <p class="sidebar-section-label">VIE DE LA LOGE</p>
 
-            {% if session.member_role == 'Administrateur' %}
-
-            <a href="{{ url_for('manage_news') }}">
-                Actualités
-            </a>
-
-
-            <a href="{{ url_for('manage_activities') }}">
-                Activités
-            </a>
-
-
-            <a href="{{ url_for('manage_actions') }}">
-                Actions
-            </a>
-
-
-            <a href="{{ url_for('manage_contact_messages') }}">
-
-                Messages visiteurs
-
-                {% if unread_contact_messages_count > 0 %}
-
-                <span class="message-badge">
-                    {{ unread_contact_messages_count }}
-                </span>
-
-                {% endif %}
-
-            </a>
-
+            {% if session.get('member_role') == 'Administrateur' %}
+                <a href="{{ url_for('manage_members') }}" class="sidebar-link">
+                    <span class="nav-icon" aria-hidden="true">♧</span>
+                    <span>Membres</span>
+                </a>
             {% endif %}
 
-
-            <a href="{{ url_for('library') }}">
-                Bibliothèque
+            <a href="{{ url_for('manage_meetings') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">◷</span>
+                <span>Réunions</span>
             </a>
 
 
-            <a href="{{ url_for('change_password') }}">
-                🔐 Changer mon mot de passe
+            <a href="{{ url_for('manage_documents') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">▤</span>
+                <span>Documents</span>
             </a>
 
 
-            <a href="{{ url_for('home') }}">
-                Site public
+            {% if session.get('member_role') == 'Administrateur' %}
+                <p class="sidebar-section-label">ADMINISTRATION</p>
+
+                <a href="{{ url_for('manage_news') }}" class="sidebar-link">
+                    <span class="nav-icon" aria-hidden="true">✧</span>
+                    <span>Actualités</span>
+                </a>
+
+                <a href="{{ url_for('manage_activities') }}" class="sidebar-link">
+                    <span class="nav-icon" aria-hidden="true">◇</span>
+                    <span>Activités</span>
+                </a>
+
+                <a href="{{ url_for('manage_actions') }}" class="sidebar-link">
+                    <span class="nav-icon" aria-hidden="true">◎</span>
+                    <span>Actions</span>
+                </a>
+
+                <a href="{{ url_for('manage_contact_messages') }}" class="sidebar-link">
+                    <span class="nav-icon" aria-hidden="true">✉</span>
+                    <span>Messages visiteurs</span>
+                    {% if unread_contact_messages_count > 0 %}
+                        <span class="message-badge">
+                            {{ unread_contact_messages_count }}
+                        </span>
+                    {% endif %}
+                </a>
+            {% endif %}
+
+            <p class="sidebar-section-label">RESSOURCES</p>
+
+            <a href="{{ url_for('library') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">▣</span>
+                <span>Bibliothèque</span>
             </a>
 
+
+            <a href="{{ url_for('home') }}" class="sidebar-link">
+                <span class="nav-icon" aria-hidden="true">↗</span>
+                <span>Site public</span>
+            </a>
         </nav>
 
-
-        <!-- DÉCONNEXION -->
-
-        <a
-            class="logout"
-            href="{{ url_for('logout') }}">
-
-            Déconnexion
-
-        </a>
-
+        <a class="logout" href="{{ url_for('logout') }}">Déconnexion</a>
     </aside>
 
-
-    <!-- =====================================================
-         CONTENU PRINCIPAL
-         ===================================================== -->
-
+    <!-- Zone principale -->
     <main class="member-main">
 
-
-        <!-- =================================================
-             HEADER
-             ================================================= -->
 
         <header>
 
             <div>
-
-                <p class="eyebrow">
-                    Respectable Loge Mixte VIDELINA
-                </p>
-
-                <h1>
-
-                    {% block heading %}
-                        Espace membre
-                    {% endblock %}
-
-                </h1>
-
+                <p class="eyebrow">Respectable Loge Mixte VIDELINA</p>
+                <h1>{% block heading %}Espace membre{% endblock %}</h1>
             </div>
 
 
             <div class="header-actions">
-
-
-                <!-- =========================================
-                     NOTIFICATIONS
-                     ========================================= -->
-
+                <!-- Notifications -->
                 <div class="notification-wrapper">
 
                     <button
                         type="button"
                         class="notification-button"
-                        onclick="toggleNotifications()"
-                        aria-label="Notifications">
-
-                        🔔
-
+                        id="notification-button"
+                        aria-label="Notifications"
+                        aria-controls="notification-panel"
+                        aria-expanded="false">
+                        <span aria-hidden="true">🔔</span>
                         {% if unread_notifications_count > 0 %}
-
-                        <span class="notification-badge">
-                            {{ unread_notifications_count }}
-                        </span>
-
+                            <span class="notification-badge">
+                                {{ unread_notifications_count }}
+                            </span>
                         {% endif %}
 
                     </button>
 
-
-                    <div
-                        id="notification-panel"
-                        class="notification-panel">
-
-
+                    <div id="notification-panel" class="notification-panel">
                         <div class="notification-header">
-
-                            <b>
-                                Notifications
-                            </b>
-
-
+                            <b>Notifications</b>
                             {% if unread_notifications_count > 0 %}
-
-                            <span>
-                                {{ unread_notifications_count }}
-                                non lue(s)
-                            </span>
-
+                                <span>
+                                    {{ unread_notifications_count }} non lue(s)
+                                </span>
                             {% endif %}
 
                         </div>
@@ -271,33 +205,15 @@
                         {% if notifications %}
 
                             {% for notification in notifications %}
-
-                            <a
-                                href="{{ url_for(
-                                    'read_notification',
-                                    notification_id=notification.id
-                                ) }}"
-                                class="notification-item
-                                {% if not notification.is_read %}
-                                    unread
-                                {% endif %}">
-
-                                <strong>
-                                    {{ notification.title }}
-                                </strong>
-
-                                <span>
-                                    {{ notification.message }}
-                                </span>
-
-                                <small>
-                                    {{ notification.created_at.strftime(
-                                        '%d/%m/%Y %H:%M'
-                                    ) }}
-                                </small>
-
-                            </a>
-
+                                <a
+                                    href="{{ url_for('read_notification', notification_id=notification.id) }}"
+                                    class="notification-item{% if not notification.is_read %} unread{% endif %}">
+                                    <strong>{{ notification.title }}</strong>
+                                    <span>{{ notification.message }}</span>
+                                    <small>
+                                        {{ notification.created_at.strftime('%d/%m/%Y %H:%M') }}
+                                    </small>
+                                </a>
                             {% endfor %}
 
                         {% else %}
@@ -312,324 +228,32 @@
 
                 </div>
 
-
-                <!-- =========================================
-                     PROFIL
-                     ========================================= -->
-
+                <!-- Profil connecté -->
                 <div class="profile">
-
-                    <b>
-                        {{ session.member_name }}
-                    </b>
-
-                    <small>
-                        {{ session.member_role }}
-                    </small>
-
+                    <b>{{ session.get('member_name', 'Membre') }}</b>
+                    <small>{{ session.get('member_role', '') }}</small>
                 </div>
 
             </div>
 
         </header>
 
-
-        <!-- =================================================
-             MESSAGES FLASH
-             ================================================= -->
-
-        {% with messages = get_flashed_messages(
-            with_categories=true
-        ) %}
-
+        <!-- Messages de confirmation et d'erreur -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-
-            <div class="flash {{ category }}">
-                {{ message }}
-            </div>
-
+                <div class="flash {{ category }}">{{ message }}</div>
             {% endfor %}
 
         {% endwith %}
 
-
-        <!-- =================================================
-             CONTENU DES PAGES
-             ================================================= -->
-
-        {% block content %}
-        {% endblock %}
-
-
+        <!-- Contenu propre à chaque page -->
+        {% block content %}{% endblock %}
     </main>
 
-
-    <!-- =====================================================
-         JAVASCRIPT
-         ===================================================== -->
-
-    <script>
-
-        /* =================================================
-           NOTIFICATIONS
-           ================================================= */
-
-        function toggleNotifications() {
-
-            const panel =
-                document.getElementById(
-                    "notification-panel"
-                );
-
-            if (panel) {
-
-                panel.classList.toggle("show");
-
-            }
-
-        }
-
-
-        document.addEventListener(
-            "click",
-            function(event) {
-
-                const wrapper =
-                    document.querySelector(
-                        ".notification-wrapper"
-                    );
-
-                const panel =
-                    document.getElementById(
-                        "notification-panel"
-                    );
-
-                if (
-                    wrapper &&
-                    panel &&
-                    !wrapper.contains(event.target)
-                ) {
-
-                    panel.classList.remove("show");
-
-                }
-
-            }
-        );
-
-
-        /* =================================================
-           MENU MOBILE
-           ================================================= */
-
-        const mobileMenuButton =
-            document.getElementById(
-                "mobile-menu-button"
-            );
-
-        const mobileMenuClose =
-            document.getElementById(
-                "mobile-menu-close"
-            );
-
-        const mobileMenuOverlay =
-            document.getElementById(
-                "mobile-menu-overlay"
-            );
-
-        const memberSidebar =
-            document.getElementById(
-                "member-sidebar"
-            );
-
-
-        function openMobileMenu() {
-
-            if (!memberSidebar) {
-                return;
-            }
-
-            memberSidebar.classList.add(
-                "mobile-open"
-            );
-
-            if (mobileMenuOverlay) {
-
-                mobileMenuOverlay.classList.add(
-                    "show"
-                );
-
-            }
-
-            if (mobileMenuButton) {
-
-                mobileMenuButton.setAttribute(
-                    "aria-expanded",
-                    "true"
-                );
-
-                mobileMenuButton.setAttribute(
-                    "aria-label",
-                    "Fermer le menu"
-                );
-
-            }
-
-            document.body.classList.add(
-                "menu-open"
-            );
-
-        }
-
-
-        function closeMobileMenu() {
-
-            if (!memberSidebar) {
-                return;
-            }
-
-            memberSidebar.classList.remove(
-                "mobile-open"
-            );
-
-            if (mobileMenuOverlay) {
-
-                mobileMenuOverlay.classList.remove(
-                    "show"
-                );
-
-            }
-
-            if (mobileMenuButton) {
-
-                mobileMenuButton.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-
-                mobileMenuButton.setAttribute(
-                    "aria-label",
-                    "Ouvrir le menu"
-                );
-
-            }
-
-            document.body.classList.remove(
-                "menu-open"
-            );
-
-        }
-
-
-        if (mobileMenuButton) {
-
-            mobileMenuButton.addEventListener(
-                "click",
-                function() {
-
-                    if (
-                        memberSidebar &&
-                        memberSidebar.classList.contains(
-                            "mobile-open"
-                        )
-                    ) {
-
-                        closeMobileMenu();
-
-                    } else {
-
-                        openMobileMenu();
-
-                    }
-
-                }
-            );
-
-        }
-
-
-        if (mobileMenuClose) {
-
-            mobileMenuClose.addEventListener(
-                "click",
-                closeMobileMenu
-            );
-
-        }
-
-
-        if (mobileMenuOverlay) {
-
-            mobileMenuOverlay.addEventListener(
-                "click",
-                closeMobileMenu
-            );
-
-        }
-
-
-        /* Fermer après clic sur un lien */
-
-        if (memberSidebar) {
-
-            const menuLinks =
-                memberSidebar.querySelectorAll(
-                    "nav a, .logout, .member-brand"
-                );
-
-            menuLinks.forEach(
-                function(link) {
-
-                    link.addEventListener(
-                        "click",
-                        function() {
-
-                            closeMobileMenu();
-
-                        }
-                    );
-
-                }
-            );
-
-        }
-
-
-        /* Fermer avec la touche Échap */
-
-        document.addEventListener(
-            "keydown",
-            function(event) {
-
-                if (event.key === "Escape") {
-
-                    closeMobileMenu();
-
-                }
-
-            }
-        );
-
-
-        /* Retour à l'état normal lors du passage
-           mobile → desktop */
-
-        window.addEventListener(
-            "resize",
-            function() {
-
-                if (
-                    window.innerWidth > 850
-                ) {
-
-                    closeMobileMenu();
-
-                }
-
-            }
-        );
-
-    </script>
+    <script
+        src="{{ url_for('static', filename='js/member.js') }}"
+        defer>
+    </script>\
 
 </body>
 

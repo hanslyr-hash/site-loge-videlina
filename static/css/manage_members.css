@@ -139,3 +139,251 @@
     .members-page .member-search > button, .members-page .member-search .small-button { flex: 1; }
     .members-page .panel-title { padding: 17px; }
 }
+
+/* ============================================================
+   DOSSIER INDIVIDUEL — FORMULAIRE DE CRÉATION
+   Identité visuelle VIDELINA
+   ============================================================ */
+
+.members-page .member-create-panel {
+    border-top: 4px solid var(--gold);
+    padding: clamp(20px, 3vw, 34px);
+}
+
+.members-page .member-create-panel > h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+}
+
+.members-page .form-intro {
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.6;
+    margin: -5px 0 25px;
+}
+
+/* FORMULAIRE */
+
+.members-page .admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.members-page .admin-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #514641;
+    font-size: .88rem;
+    font-weight: 650;
+    min-width: 0;
+}
+
+.members-page .admin-form input,
+.members-page .admin-form select,
+.members-page .admin-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #e5dcd3;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    padding: 11px 13px;
+    font: inherit;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.members-page .admin-form textarea {
+    min-height: 95px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.members-page .admin-form input:focus,
+.members-page .admin-form select:focus,
+.members-page .admin-form textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(182,138,61,.14);
+}
+
+.members-page .admin-form input[type="file"] {
+    padding: 9px;
+    background: #fffaf3;
+}
+
+/* RUBRIQUES REPLIABLES */
+
+.members-page .dossier-section {
+    border: 1px solid #e9dfd4;
+    border-radius: 13px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.members-page .dossier-section[open] {
+    border-color: #d5b77f;
+    box-shadow: 0 5px 18px rgba(61,8,13,.045);
+}
+
+.members-page .dossier-section summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    cursor: pointer;
+    list-style: none;
+    background: linear-gradient(110deg,#fffaf3,#fff);
+    color: var(--burgundy-dark);
+    font-size: .96rem;
+    font-weight: 800;
+    letter-spacing: .015em;
+    transition: background .2s ease;
+}
+
+.members-page .dossier-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.members-page .dossier-section summary::after {
+    content: "+";
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    min-width: 27px;
+    border-radius: 50%;
+    background: #f4ead9;
+    color: var(--burgundy);
+    font-size: 1.15rem;
+    font-weight: 500;
+    transition: transform .2s ease, background .2s ease;
+}
+
+.members-page .dossier-section[open] summary {
+    background: linear-gradient(110deg,#f8efe1,#fffaf3);
+    border-bottom: 1px solid #eadcc7;
+}
+
+.members-page .dossier-section[open] summary::after {
+    content: "−";
+    background: var(--burgundy);
+    color: #fff;
+}
+
+.members-page .dossier-section summary:hover {
+    background: #f8f0e5;
+}
+
+.members-page .dossier-section-content {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 19px 22px;
+    padding: 23px;
+    animation: dossierReveal .25s ease;
+}
+
+@keyframes dossierReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* GRILLES DE CHAMPS */
+
+.members-page .dossier-section-content > label {
+    min-width: 0;
+}
+
+.members-page .dossier-section-content > label:has(textarea),
+.members-page .dossier-section-content > label:has(input[name="adresse"]),
+.members-page .dossier-section-content > .form-section-title {
+    grid-column: 1 / -1;
+}
+
+.members-page .dossier-section-content .form-grid-3 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 17px;
+}
+
+.members-page .dossier-section-content .form-section-title {
+    border-top: 1px solid var(--line);
+    padding-top: 17px;
+    margin-top: 5px;
+}
+
+/* BOUTON D'ENREGISTREMENT */
+
+.members-page .form-submit-area {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 12px;
+}
+
+.members-page .form-submit-area button {
+    min-height: 49px;
+    border: 0;
+    border-radius: 11px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg,#8e2028,#3d080d);
+    color: #fff;
+    font-size: .91rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 17px rgba(111,16,23,.2);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.members-page .form-submit-area button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(111,16,23,.25);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+    .members-page .dossier-section-content .form-grid-3 {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .members-page .member-create-panel {
+        padding: 17px;
+    }
+
+    .members-page .dossier-section summary {
+        padding: 15px;
+        font-size: .86rem;
+    }
+
+    .members-page .dossier-section-content,
+    .members-page .dossier-section-content .form-grid-3 {
+        grid-template-columns: 1fr;
+        padding: 17px;
+    }
+
+    .members-page .form-submit-area {
+        justify-content: stretch;
+    }
+
+    .members-page .form-submit-area button {
+        width: 100%;
+    }
+
+}

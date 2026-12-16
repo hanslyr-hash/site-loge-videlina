@@ -20,243 +20,531 @@ Gestion des membres
 
 <section class="dashboard-grid">
 
-    <article class="panel">
+   <article class="panel member-create-panel">
 
-        <h2>Ajouter un membre</h2>
+    <h2>Créer un dossier de membre</h2>
 
-        <form
-            method="post"
-            class="admin-form"
-            enctype="multipart/form-data"
-        >
+    <p class="form-intro">
+        Renseignez les informations administratives, civiles
+        et maçonniques du nouveau membre.
+    </p>
 
-            <!-- ============================================= -->
-            <!-- PHOTO -->
-            <!-- ============================================= -->
+    <form
+        method="post"
+        class="admin-form"
+        enctype="multipart/form-data"
+    >
 
-            <label>
-                Photo du membre
+        <!-- ============================================ -->
+        <!-- 1. INFORMATIONS DE CONNEXION -->
+        <!-- ============================================ -->
 
-                <input
-                    type="file"
-                    name="photo"
-                    accept=".jpg,.jpeg,.png,.webp"
-                >
+        <details class="dossier-section" open>
 
-                <small>
-                    Photo facultative — JPG, JPEG, PNG ou WEBP.
-                    Portrait recommandé.
-                </small>
-            </label>
+            <summary>
+                <span>01 — Compte et accès</span>
+            </summary>
 
-
-            <!-- ============================================= -->
-            <!-- IDENTITÉ -->
-            <!-- ============================================= -->
-
-            <label>
-                Nom complet
-
-                <input
-                    required
-                    name="name"
-                    autocomplete="name"
-                >
-            </label>
-
-
-            <label>
-                Adresse e-mail
-
-                <input
-                    required
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                >
-            </label>
-
-
-            <label>
-                Mot de passe provisoire
-
-                <input
-                    required
-                    minlength="8"
-                    type="password"
-                    name="password"
-                    autocomplete="new-password"
-                >
-
-                <small>
-                    Minimum 8 caractères.
-                </small>
-            </label>
-
-
-            <!-- ============================================= -->
-            <!-- FONCTION -->
-            <!-- ============================================= -->
-
-            <label>
-                Fonction
-
-                <select name="role">
-
-                    <option value="Membre">
-                        Membre
-                    </option>
-
-                    <option value="Officier">
-                        Officier
-                    </option>
-
-                    <option value="Administrateur">
-                        Administrateur
-                    </option>
-
-                </select>
-            </label>
-
-
-            <!-- ============================================= -->
-            <!-- GRADE -->
-            <!-- ============================================= -->
-
-            <label>
-                Grade
-
-                <select name="grade">
-
-                    <option value="Apprenti">
-                        Apprenti
-                    </option>
-
-                    <option value="Compagnon">
-                        Compagnon
-                    </option>
-
-                    <option value="Maître">
-                        Maître
-                    </option>
-
-                    <option value="Maître Secret">
-                        Maître Secret
-                    </option>
-
-                    <option value="Grand Elu, Parfait et Sublime Macon">
-                        Grand Elu, Parfait et Sublime Maçon
-                    </option>
-
-                    <option value="Chevalier Rose-Croix">
-                        Chevalier Rose-Croix
-                    </option>
-
-                    <option value="CKS">
-                        CKS
-                    </option>
-                    
-                    <option value="SGIG 33e">
-                        SGIG 33e
-                    </option>
-
-                    <option value="PVM">
-                        PVM
-                    </option>
-
-                </select>
-                
-            </label>
-
-
-            <!-- ============================================= -->
-            <!-- PARCOURS INITIATIQUE -->
-            <!-- ============================================= -->
-
-            <div class="form-section-title">
-
-                <span class="eyebrow">
-                    Parcours initiatique
-                </span>
-
-                <h3>
-                    Dates d'archive
-                </h3>
-
-                <p>
-                    Ces dates permettent de conserver l'historique
-                    initiatique du membre.
-                </p>
-
-            </div>
-
-
-            <div class="form-grid-3">
-
-                <!-- DATE INITIATION -->
+            <div class="dossier-section-content">
 
                 <label>
-                    Date d'initiation
+                    Photo du membre
 
                     <input
-                        type="date"
-                        name="date_initiation"
+                        type="file"
+                        name="photo"
+                        accept=".jpg,.jpeg,.png,.webp"
                     >
 
                     <small>
-                        Réception au grade d'Apprenti.
+                        JPG, JPEG, PNG ou WEBP. Photo facultative.
                     </small>
-
                 </label>
 
-
-                <!-- DATE AUGMENTATION -->
-
                 <label>
-                    Date d'augmentation
+                    Nom complet
 
                     <input
-                        type="date"
-                        name="date_augmentation"
+                        required
+                        name="name"
+                        autocomplete="name"
                     >
-
-                    <small>
-                        Passage au grade de Compagnon.
-                    </small>
-
                 </label>
 
-
-                <!-- DATE ÉLÉVATION -->
-
                 <label>
-                    Date d'élévation
+                    Adresse e-mail
 
                     <input
-                        type="date"
-                        name="date_elevation"
+                        required
+                        type="email"
+                        name="email"
+                        autocomplete="email"
+                    >
+                </label>
+
+                <label>
+                    Mot de passe provisoire
+
+                    <input
+                        required
+                        minlength="8"
+                        type="password"
+                        name="password"
+                        autocomplete="new-password"
                     >
 
-                    <small>
-                        Élévation au grade de Maître.
-                    </small>
+                    <small>Minimum 8 caractères.</small>
+                </label>
 
+                <label>
+                    Fonction administrative
+
+                    <select name="role">
+                        <option value="Membre">Membre</option>
+                        <option value="Officier">Officier</option>
+                        <option value="Administrateur">Administrateur</option>
+                    </select>
+                </label>
+
+                <label>
+                    Grade actuel
+
+                    <select name="grade">
+                        <option value="Apprenti">Apprenti</option>
+                        <option value="Compagnon">Compagnon</option>
+                        <option value="Maître">Maître</option>
+                        <option value="Maître Secret">Maître Secret</option>
+                        <option value="Grand Elu, Parfait et Sublime Macon">
+                            Grand Elu, Parfait et Sublime Maçon
+                        </option>
+                        <option value="Chevalier Rose-Croix">
+                            Chevalier Rose-Croix
+                        </option>
+                        <option value="CKS">CKS</option>
+                        <option value="SGIG 33e">SGIG 33e</option>
+                        <option value="PVM">PVM</option>
+                    </select>
                 </label>
 
             </div>
 
+        </details>
 
-            <!-- ============================================= -->
-            <!-- BOUTON -->
-            <!-- ============================================= -->
+
+        <!-- ============================================ -->
+        <!-- 2. IDENTITÉ CIVILE -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>02 — Identité civile</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Date de naissance
+
+                        <input
+                            type="date"
+                            name="date_naissance"
+                        >
+                    </label>
+
+                    <label>
+                        Lieu de naissance
+
+                        <input
+                            type="text"
+                            name="lieu_naissance"
+                        >
+                    </label>
+
+                    <label>
+                        Sexe
+
+                        <select name="sexe">
+                            <option value="">Non renseigné</option>
+                            <option value="Masculin">Masculin</option>
+                            <option value="Féminin">Féminin</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Nationalité
+
+                        <input
+                            type="text"
+                            name="nationalite"
+                            value="Haïtienne"
+                        >
+                    </label>
+
+                    <label>
+                        État civil
+
+                        <select name="etat_civil">
+                            <option value="">Non renseigné</option>
+                            <option value="Célibataire">Célibataire</option>
+                            <option value="Marié(e)">Marié(e)</option>
+                            <option value="Divorcé(e)">Divorcé(e)</option>
+                            <option value="Veuf/Veuve">Veuf/Veuve</option>
+                            <option value="Union libre">Union libre</option>
+                        </select>
+                    </label>
+
+                </div>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- 3. COORDONNÉES PERSONNELLES -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>03 — Coordonnées personnelles</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <label>
+                    Adresse résidentielle
+
+                    <input
+                        type="text"
+                        name="adresse"
+                    >
+                </label>
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Commune
+
+                        <input
+                            type="text"
+                            name="commune"
+                        >
+                    </label>
+
+                    <label>
+                        Département
+
+                        <input
+                            type="text"
+                            name="departement"
+                        >
+                    </label>
+
+                    <label>
+                        Téléphone principal
+
+                        <input
+                            type="tel"
+                            name="telephone"
+                        >
+                    </label>
+
+                    <label>
+                        Téléphone secondaire
+
+                        <input
+                            type="tel"
+                            name="telephone_secondaire"
+                        >
+                    </label>
+
+                </div>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- 4. SITUATION PROFESSIONNELLE -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>04 — Situation professionnelle</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Profession
+
+                        <input
+                            type="text"
+                            name="profession"
+                        >
+                    </label>
+
+                    <label>
+                        Employeur ou entreprise
+
+                        <input
+                            type="text"
+                            name="employeur"
+                        >
+                    </label>
+
+                    <label>
+                        Fonction professionnelle
+
+                        <input
+                            type="text"
+                            name="fonction_professionnelle"
+                        >
+                    </label>
+
+                    <label>
+                        Téléphone professionnel
+
+                        <input
+                            type="tel"
+                            name="telephone_professionnel"
+                        >
+                    </label>
+
+                </div>
+
+                <label>
+                    Adresse professionnelle
+
+                    <input
+                        type="text"
+                        name="adresse_professionnelle"
+                    >
+                </label>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- 5. PARCOURS MAÇONNIQUE -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>05 — Parcours maçonnique</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Loge d'initiation
+
+                        <input
+                            type="text"
+                            name="loge_initiation"
+                        >
+                    </label>
+
+                    <label>
+                        Loge d'origine
+
+                        <input
+                            type="text"
+                            name="loge_origine"
+                        >
+                    </label>
+
+                    <label>
+                        Date d'affiliation
+
+                        <input
+                            type="date"
+                            name="date_affiliation"
+                        >
+                    </label>
+
+                </div>
+
+                <div class="form-section-title">
+
+                    <span class="eyebrow">
+                        Historique initiatique
+                    </span>
+
+                    <h3>Dates des étapes maçonniques</h3>
+
+                </div>
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Date d'initiation
+
+                        <input
+                            type="date"
+                            name="date_initiation"
+                        >
+                    </label>
+
+                    <label>
+                        Date d'augmentation de salaire
+
+                        <input
+                            type="date"
+                            name="date_augmentation"
+                        >
+                    </label>
+
+                    <label>
+                        Date d'élévation
+
+                        <input
+                            type="date"
+                            name="date_elevation"
+                        >
+                    </label>
+
+                </div>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- 6. RESPONSABILITÉS -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>06 — Responsabilités maçonniques</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <label>
+                    Fonctions actuelles
+
+                    <textarea
+                        name="fonctions_actuelles"
+                        rows="3"
+                        placeholder="Fonctions actuellement exercées dans la Loge..."
+                    ></textarea>
+                </label>
+
+                <label>
+                    Anciennes fonctions
+
+                    <textarea
+                        name="anciennes_fonctions"
+                        rows="3"
+                        placeholder="Anciennes responsabilités et fonctions exercées..."
+                    ></textarea>
+                </label>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- 7. INFORMATIONS ADMINISTRATIVES -->
+        <!-- ============================================ -->
+
+        <details class="dossier-section">
+
+            <summary>
+                <span>07 — Informations administratives</span>
+            </summary>
+
+            <div class="dossier-section-content">
+
+                <label>
+                    Date d'inscription dans la Loge
+
+                    <input
+                        type="date"
+                        name="date_inscription"
+                    >
+                </label>
+
+                <div class="form-section-title">
+
+                    <span class="eyebrow">
+                        Personne à contacter
+                    </span>
+
+                    <h3>Contact d'urgence</h3>
+
+                </div>
+
+                <div class="form-grid-3">
+
+                    <label>
+                        Nom du contact
+
+                        <input
+                            type="text"
+                            name="contact_urgence_nom"
+                        >
+                    </label>
+
+                    <label>
+                        Téléphone du contact
+
+                        <input
+                            type="tel"
+                            name="contact_urgence_telephone"
+                        >
+                    </label>
+
+                    <label>
+                        Relation avec le membre
+
+                        <input
+                            type="text"
+                            name="contact_urgence_relation"
+                            placeholder="Conjoint, parent, frère..."
+                        >
+                    </label>
+
+                </div>
+
+            </div>
+
+        </details>
+
+
+        <!-- ============================================ -->
+        <!-- VALIDATION -->
+        <!-- ============================================ -->
+
+        <div class="form-submit-area">
 
             <button type="submit">
-                Ajouter le membre
+                Enregistrer le dossier du membre
             </button>
 
-        </form>
+        </div>
 
-    </article>
+    </form>
+
+</article>
 
 
     <!-- =================================================== -->

@@ -309,6 +309,58 @@ def initialise():
     """
     )
 
+        # =====================================================
+    # MIGRATION — DOSSIER INDIVIDUEL DES MEMBRES
+    # =====================================================
+
+    member_columns = {
+
+        # IDENTITÉ CIVILE
+        "date_naissance": "DATE",
+        "lieu_naissance": "TEXT",
+        "sexe": "TEXT",
+        "nationalite": "TEXT",
+        "etat_civil": "TEXT",
+
+        # COORDONNÉES
+        "adresse": "TEXT",
+        "commune": "TEXT",
+        "departement": "TEXT",
+        "telephone": "TEXT",
+        "telephone_secondaire": "TEXT",
+
+        # SITUATION PROFESSIONNELLE
+        "profession": "TEXT",
+        "employeur": "TEXT",
+        "fonction_professionnelle": "TEXT",
+        "adresse_professionnelle": "TEXT",
+        "telephone_professionnel": "TEXT",
+
+        # PARCOURS MAÇONNIQUE
+        "loge_initiation": "TEXT",
+        "loge_origine": "TEXT",
+        "date_affiliation": "DATE",
+
+        # RESPONSABILITÉS MAÇONNIQUES
+        "fonctions_actuelles": "TEXT",
+        "anciennes_fonctions": "TEXT",
+
+        # INFORMATIONS ADMINISTRATIVES
+        "date_inscription": "DATE",
+        "contact_urgence_nom": "TEXT",
+        "contact_urgence_telephone": "TEXT",
+        "contact_urgence_relation": "TEXT",
+    }
+
+    for column_name, column_type in member_columns.items():
+
+        database.execute(
+            f"""
+            ALTER TABLE members
+            ADD COLUMN IF NOT EXISTS {column_name} {column_type}
+            """
+        )
+
     # -----------------------------------------------------
     # RÉUNIONS
     # -----------------------------------------------------
@@ -2519,6 +2571,79 @@ def manage_members():
 
                 # Créer le membre et enregistrer sa photo
                 # dans la même requête SQL.
+                                # =====================================================
+                # DONNÉES DU DOSSIER INDIVIDUEL
+                # =====================================================
+
+                date_naissance = (
+                    request.form.get("date_naissance", "").strip() or None
+                )
+
+                lieu_naissance = request.form.get("lieu_naissance", "").strip()
+                sexe = request.form.get("sexe", "").strip()
+                nationalite = request.form.get("nationalite", "").strip()
+                etat_civil = request.form.get("etat_civil", "").strip()
+
+                adresse = request.form.get("adresse", "").strip()
+                commune = request.form.get("commune", "").strip()
+                departement = request.form.get("departement", "").strip()
+                telephone = request.form.get("telephone", "").strip()
+                telephone_secondaire = request.form.get(
+                    "telephone_secondaire", ""
+                ).strip()
+
+                profession = request.form.get("profession", "").strip()
+                employeur = request.form.get("employeur", "").strip()
+                fonction_professionnelle = request.form.get(
+                    "fonction_professionnelle", ""
+                ).strip()
+                adresse_professionnelle = request.form.get(
+                    "adresse_professionnelle", ""
+                ).strip()
+                telephone_professionnel = request.form.get(
+                    "telephone_professionnel", ""
+                ).strip()
+
+                loge_initiation = request.form.get(
+                    "loge_initiation", ""
+                ).strip()
+
+                loge_origine = request.form.get(
+                    "loge_origine", ""
+                ).strip()
+
+                date_affiliation = (
+                    request.form.get("date_affiliation", "").strip() or None
+                )
+
+                fonctions_actuelles = request.form.get(
+                    "fonctions_actuelles", ""
+                ).strip()
+
+                anciennes_fonctions = request.form.get(
+                    "anciennes_fonctions", ""
+                ).strip()
+
+                date_inscription = (
+                    request.form.get("date_inscription", "").strip() or None
+                )
+
+                contact_urgence_nom = request.form.get(
+                    "contact_urgence_nom", ""
+                ).strip()
+
+                contact_urgence_telephone = request.form.get(
+                    "contact_urgence_telephone", ""
+                ).strip()
+
+                contact_urgence_relation = request.form.get(
+                    "contact_urgence_relation", ""
+                ).strip()
+
+                # =====================================================
+                # INSERTION DU MEMBRE
+                # =====================================================
+
                 member = database.execute(
                     """
                     INSERT INTO members (
@@ -2528,15 +2653,54 @@ def manage_members():
                         role,
                         grade,
                         status,
+
                         date_initiation,
                         date_augmentation,
                         date_elevation,
+
                         photo_data,
-                        photo_filename
+                        photo_filename,
+
+                        date_naissance,
+                        lieu_naissance,
+                        sexe,
+                        nationalite,
+                        etat_civil,
+
+                        adresse,
+                        commune,
+                        departement,
+                        telephone,
+                        telephone_secondaire,
+
+                        profession,
+                        employeur,
+                        fonction_professionnelle,
+                        adresse_professionnelle,
+                        telephone_professionnel,
+
+                        loge_initiation,
+                        loge_origine,
+                        date_affiliation,
+
+                        fonctions_actuelles,
+                        anciennes_fonctions,
+
+                        date_inscription,
+                        contact_urgence_nom,
+                        contact_urgence_telephone,
+                        contact_urgence_relation
                     )
                     VALUES (
                         %s, %s, %s, %s, %s, %s,
-                        %s, %s, %s, %s, %s
+                        %s, %s, %s,
+                        %s, %s,
+                        %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s,
+                        %s, %s, %s, %s, %s,
+                        %s, %s, %s,
+                        %s, %s,
+                        %s, %s, %s, %s
                     )
                     RETURNING id
                     """,
@@ -2547,15 +2711,43 @@ def manage_members():
                         role,
                         grade,
                         "Actif",
+
                         date_initiation,
                         date_augmentation,
                         date_elevation,
+
                         photo_bytes,
-                        (
-                            "photo.jpg"
-                            if photo_bytes is not None
-                            else None
-                        ),
+                        f"member-{email}.jpg" if photo_bytes else None,
+
+                        date_naissance,
+                        lieu_naissance,
+                        sexe,
+                        nationalite,
+                        etat_civil,
+
+                        adresse,
+                        commune,
+                        departement,
+                        telephone,
+                        telephone_secondaire,
+
+                        profession,
+                        employeur,
+                        fonction_professionnelle,
+                        adresse_professionnelle,
+                        telephone_professionnel,
+
+                        loge_initiation,
+                        loge_origine,
+                        date_affiliation,
+
+                        fonctions_actuelles,
+                        anciennes_fonctions,
+
+                        date_inscription,
+                        contact_urgence_nom,
+                        contact_urgence_telephone,
+                        contact_urgence_relation,
                     ),
                 ).fetchone()
 
@@ -2675,60 +2867,131 @@ def manage_members():
 
 
 # =========================================================
-# DÉTAIL D'UN MEMBRE
+# DOSSIER COMPLET D'UN MEMBRE
 # =========================================================
 
 @app.get("/membres/<int:member_id>")
 @login_required
-@admin_required
+
 def member_detail(member_id):
+
+    # Un administrateur peut consulter tous les dossiers.
+    # Un membre ne peut consulter que son propre dossier.
+
+    if (
+        session.get("member_role") != "Administrateur"
+        and session.get("member_id") != member_id
+    ):
+        flash(
+            "Vous n'êtes pas autorisé à consulter ce dossier.",
+            "error"
+        )
+        return redirect(url_for("home"))
 
     database = db()
 
     # =====================================================
-    # RÉCUPÉRATION DU MEMBRE
+    # RÉCUPÉRATION DU DOSSIER COMPLET
     # =====================================================
 
     member = database.execute(
         """
         SELECT
-            m.id,
-            m.name,
-            m.email,
-            m.role,
-            m.grade,
-            m.status,
-            m.photo_filename,
-            m.date_initiation,
-            m.date_augmentation,
-            m.date_elevation
-        FROM members m
-        WHERE m.id = %s
+            id,
+            name,
+            email,
+            role,
+            grade,
+            status,
+            photo_filename,
+
+            -- IDENTITÉ CIVILE
+            date_naissance,
+            lieu_naissance,
+            sexe,
+            nationalite,
+            etat_civil,
+
+            -- COORDONNÉES
+            adresse,
+            commune,
+            departement,
+            telephone,
+            telephone_secondaire,
+
+            -- SITUATION PROFESSIONNELLE
+            profession,
+            employeur,
+            fonction_professionnelle,
+            adresse_professionnelle,
+            telephone_professionnel,
+
+            -- PARCOURS MAÇONNIQUE
+            loge_initiation,
+            loge_origine,
+            date_affiliation,
+            date_initiation,
+            date_augmentation,
+            date_elevation,
+
+            -- RESPONSABILITÉS
+            fonctions_actuelles,
+            anciennes_fonctions,
+
+            -- ADMINISTRATION
+            date_inscription,
+
+            -- CONTACT D'URGENCE
+            contact_urgence_nom,
+            contact_urgence_telephone,
+            contact_urgence_relation
+
+        FROM members
+
+        WHERE id = %s
         """,
         (member_id,),
     ).fetchone()
 
     # =====================================================
-    # VÉRIFICATION
+    # VÉRIFICATION DU MEMBRE
     # =====================================================
 
     if member is None:
-        flash("Membre introuvable.", "error")
-        return redirect(url_for("manage_members"))
+
+        flash(
+            "Membre introuvable.",
+            "error",
+        )
+
+        return redirect(
+            url_for("manage_members")
+        )
 
     # =====================================================
-    # URL DE LA PHOTO STOCKÉE DANS NEON
+    # MATRICULE
+    # =====================================================
+
+    member["matricule"] = (
+        f"RLMV-{member['id']:05d}"
+    )
+
+    # =====================================================
+    # PHOTO DU MEMBRE
     # =====================================================
 
     if member["photo_filename"]:
+
         member["photo_url"] = url_photo_membre(
             member["id"]
         )
+
     else:
+
         member["photo_url"] = None
 
     # =====================================================
-    # AFFICHAGE
+    # AFFICHAGE DU DOSSIER
     # =====================================================
 
     return render_template(
@@ -3212,9 +3475,9 @@ def badge_qr(badge_id):
     )
 
 
-# =====================================================
-# MODIFICATION DU MEMBRE
-# =====================================================
+# =========================================================
+# MODIFICATION DU DOSSIER INDIVIDUEL D'UN MEMBRE
+# =========================================================
 
 @app.route(
     "/membres/<int:member_id>/modifier",
@@ -3226,9 +3489,9 @@ def modifier_membre(member_id):
 
     database = db()
 
-    # =====================================================
-    # RÉCUPÉRATION DU MEMBRE
-    # =====================================================
+    # -----------------------------------------------------
+    # RÉCUPÉRATION DU DOSSIER COMPLET
+    # -----------------------------------------------------
 
     member = database.execute(
         """
@@ -3240,68 +3503,75 @@ def modifier_membre(member_id):
             grade,
             status,
             photo_filename,
+
+            date_naissance,
+            lieu_naissance,
+            sexe,
+            nationalite,
+            etat_civil,
+
+            adresse,
+            commune,
+            departement,
+            telephone,
+            telephone_secondaire,
+
+            profession,
+            employeur,
+            fonction_professionnelle,
+            adresse_professionnelle,
+            telephone_professionnel,
+
+            loge_initiation,
+            loge_origine,
+            date_affiliation,
             date_initiation,
             date_augmentation,
-            date_elevation
+            date_elevation,
+
+            fonctions_actuelles,
+            anciennes_fonctions,
+
+            date_inscription,
+
+            contact_urgence_nom,
+            contact_urgence_telephone,
+            contact_urgence_relation
+
         FROM members
         WHERE id = %s
         """,
-        (member_id,),
+        (member_id,)
     ).fetchone()
 
     if not member:
         flash("Membre introuvable.", "error")
         return redirect(url_for("manage_members"))
 
-    # =====================================================
+    # -----------------------------------------------------
     # TRAITEMENT DU FORMULAIRE
-    # =====================================================
+    # -----------------------------------------------------
 
     if request.method == "POST":
 
         name = request.form.get("name", "").strip()
         email = request.form.get("email", "").strip().lower()
 
-        role = request.form.get(
-            "role", "Membre"
-        ).strip()
+        role = request.form.get("role", "Membre").strip()
+        grade = request.form.get("grade", "Apprenti").strip()
+        status = request.form.get("status", member["status"]).strip()
 
-        grade = request.form.get(
-            "grade", "Apprenti"
-        ).strip()
-
-        status = request.form.get(
-            "status", member["status"]
-        ).strip()
-
-        date_initiation = (
-            request.form.get("date_initiation", "").strip() or None
-        )
-
-        date_augmentation = (
-            request.form.get("date_augmentation", "").strip() or None
-        )
-
-        date_elevation = (
-            request.form.get("date_elevation", "").strip() or None
-        )
-
-        photo = request.files.get("photo")
-
-        # =================================================
-        # VALIDATION
-        # =================================================
+        # -------------------------------------------------
+        # VALIDATION DES CHAMPS OBLIGATOIRES
+        # -------------------------------------------------
 
         if not name or not email:
             flash(
                 "Le nom et l'adresse e-mail sont obligatoires.",
-                "error",
+                "error"
             )
             return redirect(
-                url_for(
-                    "modifier_membre",
-                    member_id=member_id,
-                )
+                url_for("modifier_membre", member_id=member_id)
             )
 
         if role not in ALLOWED_ROLES:
@@ -3310,9 +3580,67 @@ def modifier_membre(member_id):
         if grade not in ALLOWED_GRADES:
             grade = "Apprenti"
 
-        # =================================================
-        # PRÉPARATION DE LA NOUVELLE PHOTO
-        # =================================================
+        if status not in ("Actif", "Inactif"):
+            status = member["status"]
+
+        # -------------------------------------------------
+        # RÉCUPÉRATION DES INFORMATIONS
+        # -------------------------------------------------
+
+        fields = [
+            "date_naissance",
+            "lieu_naissance",
+            "sexe",
+            "nationalite",
+            "etat_civil",
+
+            "adresse",
+            "commune",
+            "departement",
+            "telephone",
+            "telephone_secondaire",
+
+            "profession",
+            "employeur",
+            "fonction_professionnelle",
+            "adresse_professionnelle",
+            "telephone_professionnel",
+
+            "loge_initiation",
+            "loge_origine",
+            "date_affiliation",
+            "date_initiation",
+            "date_augmentation",
+            "date_elevation",
+
+            "fonctions_actuelles",
+            "anciennes_fonctions",
+
+            "contact_urgence_nom",
+            "contact_urgence_telephone",
+            "contact_urgence_relation",
+        ]
+
+        values = {
+            field: request.form.get(field, "").strip() or None
+            for field in fields
+        }
+
+        # -------------------------------------------------
+        # DATE D'INSCRIPTION
+        # On conserve l'ancienne date si le champ est vide.
+        # -------------------------------------------------
+
+        date_inscription = (
+            request.form.get("date_inscription", "").strip()
+            or member["date_inscription"]
+        )
+
+        # -------------------------------------------------
+        # PHOTO DU MEMBRE
+        # -------------------------------------------------
+
+        photo = request.files.get("photo")
 
         try:
 
@@ -3321,9 +3649,9 @@ def modifier_membre(member_id):
             if photo and photo.filename:
                 photo_bytes = preparer_photo_membre(photo)
 
-            # =================================================
-            # MISE À JOUR DU MEMBRE DANS NEON
-            # =================================================
+            # -------------------------------------------------
+            # MISE À JOUR AVEC NOUVELLE PHOTO
+            # -------------------------------------------------
 
             if photo_bytes is not None:
 
@@ -3336,11 +3664,44 @@ def modifier_membre(member_id):
                         role = %s,
                         grade = %s,
                         status = %s,
-                        photo_data = %s,
-                        photo_filename = %s,
+
+                        date_naissance = %s,
+                        lieu_naissance = %s,
+                        sexe = %s,
+                        nationalite = %s,
+                        etat_civil = %s,
+
+                        adresse = %s,
+                        commune = %s,
+                        departement = %s,
+                        telephone = %s,
+                        telephone_secondaire = %s,
+
+                        profession = %s,
+                        employeur = %s,
+                        fonction_professionnelle = %s,
+                        adresse_professionnelle = %s,
+                        telephone_professionnel = %s,
+
+                        loge_initiation = %s,
+                        loge_origine = %s,
+                        date_affiliation = %s,
                         date_initiation = %s,
                         date_augmentation = %s,
-                        date_elevation = %s
+                        date_elevation = %s,
+
+                        fonctions_actuelles = %s,
+                        anciennes_fonctions = %s,
+
+                        date_inscription = %s,
+
+                        contact_urgence_nom = %s,
+                        contact_urgence_telephone = %s,
+                        contact_urgence_relation = %s,
+
+                        photo_data = %s,
+                        photo_filename = %s
+
                     WHERE id = %s
                     """,
                     (
@@ -3349,19 +3710,54 @@ def modifier_membre(member_id):
                         role,
                         grade,
                         status,
+
+                        values["date_naissance"],
+                        values["lieu_naissance"],
+                        values["sexe"],
+                        values["nationalite"],
+                        values["etat_civil"],
+
+                        values["adresse"],
+                        values["commune"],
+                        values["departement"],
+                        values["telephone"],
+                        values["telephone_secondaire"],
+
+                        values["profession"],
+                        values["employeur"],
+                        values["fonction_professionnelle"],
+                        values["adresse_professionnelle"],
+                        values["telephone_professionnel"],
+
+                        values["loge_initiation"],
+                        values["loge_origine"],
+                        values["date_affiliation"],
+                        values["date_initiation"],
+                        values["date_augmentation"],
+                        values["date_elevation"],
+
+                        values["fonctions_actuelles"],
+                        values["anciennes_fonctions"],
+
+                        date_inscription,
+
+                        values["contact_urgence_nom"],
+                        values["contact_urgence_telephone"],
+                        values["contact_urgence_relation"],
+
                         photo_bytes,
                         f"member-{member_id}.jpg",
-                        date_initiation,
-                        date_augmentation,
-                        date_elevation,
-                        member_id,
-                    ),
+
+                        member_id
+                    )
                 )
+
+            # -------------------------------------------------
+            # MISE À JOUR SANS CHANGER LA PHOTO
+            # -------------------------------------------------
 
             else:
 
-                # Aucune nouvelle photo :
-                # on conserve la photo existante.
                 database.execute(
                     """
                     UPDATE members
@@ -3371,9 +3767,41 @@ def modifier_membre(member_id):
                         role = %s,
                         grade = %s,
                         status = %s,
+
+                        date_naissance = %s,
+                        lieu_naissance = %s,
+                        sexe = %s,
+                        nationalite = %s,
+                        etat_civil = %s,
+
+                        adresse = %s,
+                        commune = %s,
+                        departement = %s,
+                        telephone = %s,
+                        telephone_secondaire = %s,
+
+                        profession = %s,
+                        employeur = %s,
+                        fonction_professionnelle = %s,
+                        adresse_professionnelle = %s,
+                        telephone_professionnel = %s,
+
+                        loge_initiation = %s,
+                        loge_origine = %s,
+                        date_affiliation = %s,
                         date_initiation = %s,
                         date_augmentation = %s,
-                        date_elevation = %s
+                        date_elevation = %s,
+
+                        fonctions_actuelles = %s,
+                        anciennes_fonctions = %s,
+
+                        date_inscription = %s,
+
+                        contact_urgence_nom = %s,
+                        contact_urgence_telephone = %s,
+                        contact_urgence_relation = %s
+
                     WHERE id = %s
                     """,
                     (
@@ -3382,62 +3810,97 @@ def modifier_membre(member_id):
                         role,
                         grade,
                         status,
-                        date_initiation,
-                        date_augmentation,
-                        date_elevation,
-                        member_id,
-                    ),
+
+                        values["date_naissance"],
+                        values["lieu_naissance"],
+                        values["sexe"],
+                        values["nationalite"],
+                        values["etat_civil"],
+
+                        values["adresse"],
+                        values["commune"],
+                        values["departement"],
+                        values["telephone"],
+                        values["telephone_secondaire"],
+
+                        values["profession"],
+                        values["employeur"],
+                        values["fonction_professionnelle"],
+                        values["adresse_professionnelle"],
+                        values["telephone_professionnel"],
+
+                        values["loge_initiation"],
+                        values["loge_origine"],
+                        values["date_affiliation"],
+                        values["date_initiation"],
+                        values["date_augmentation"],
+                        values["date_elevation"],
+
+                        values["fonctions_actuelles"],
+                        values["anciennes_fonctions"],
+
+                        date_inscription,
+
+                        values["contact_urgence_nom"],
+                        values["contact_urgence_telephone"],
+                        values["contact_urgence_relation"],
+
+                        member_id
+                    )
                 )
+
+            # -------------------------------------------------
+            # VALIDATION
+            # -------------------------------------------------
 
             database.commit()
 
             flash(
-                f"Le membre {name} a été modifié avec succès.",
-                "success",
+                f"Le dossier de {name} a été mis à jour avec succès.",
+                "success"
             )
 
             return redirect(
-                url_for(
-                    "member_detail",
-                    member_id=member_id,
-                )
+                url_for("member_detail", member_id=member_id)
             )
 
-        
         except UniqueViolation:
+
             database.rollback()
+
             flash(
-                "Cette adresse e-mail est déjà utilisée.",
-                "error",
+                "Cette adresse e-mail est déjà utilisée par un autre membre.",
+                "error"
             )
 
         except Exception as error:
+
             database.rollback()
-            print(
-                "ERREUR MODIFICATION MEMBRE :",
-                error,
-            )
+
+            print("ERREUR MODIFICATION MEMBRE :", error)
+
             flash(
-                "Une erreur est survenue pendant la modification du membre.",
-                "error",
+                "Une erreur est survenue pendant la modification du dossier.",
+                "error"
             )
 
-    # =====================================================
-    # URL DE LA PHOTO
-    # =====================================================
+    # -----------------------------------------------------
+    # PHOTO ACTUELLE
+    # -----------------------------------------------------
+
     if member["photo_filename"]:
         member["photo_url"] = url_photo_membre(member["id"])
     else:
         member["photo_url"] = None
 
-    # =====================================================
-    # AFFICHAGE DU FORMULAIRE
-    # =====================================================
+    member["matricule"] = f"RLMV-{member['id']:05d}"
+
     return render_template(
         "modifier_membre.html",
         member=member,
-        ALLOWED_ROLES=ALLOWED_ROLES,
+
         ALLOWED_GRADES=ALLOWED_GRADES,
+        ALLOWED_ROLES=ALLOWED_ROLES
     )
 
 

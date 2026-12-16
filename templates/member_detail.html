@@ -1,260 +1,461 @@
 {% extends "base_member.html" %}
 
 {% block title %}
-Fiche membre | Videlina
+Dossier individuel | VIDELINA
 {% endblock %}
 
 {% block heading %}
-Fiche du membre
+Dossier individuel du membre
 {% endblock %}
 
 {% block content %}
 
-<section class="panel member-profile-card">
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/member_detail.css') }}"
+>
 
-<!-- =====================================================
-     EN-TÊTE DU MEMBRE
-     ===================================================== -->
+<div class="member-dossier">
 
-<div class="member-profile-header">
+    <!-- =================================================
+         EN-TÊTE DU DOSSIER
+         ================================================= -->
 
-    <div class="member-profile-avatar">
+    <header class="dossier-header">
 
-        {% if member.photo_url %}
+        <div>
+            <span class="dossier-eyebrow">
+                RESPECTABLE LOGE MIXTE VIDELINA #1
+            </span>
 
-            <img
-                src="{{ member.photo_url }}"
-                alt="Photo de {{ member.name }}"
-                class="member-profile-photo"
+            <h1>Dossier individuel</h1>
+
+            <p>
+                Fiche administrative et parcours maçonnique
+            </p>
+        </div>
+
+        <div class="dossier-actions">
+
+            <a
+                href="{{ url_for('modifier_membre', member_id=member.id) }}"
+                class="dossier-button dossier-button-primary"
             >
+                Modifier le dossier
+            </a>
 
-        {% else %}
+            <a
+                href="{{ url_for('manage_members') }}"
+                class="dossier-button"
+            >
+                Retour aux membres
+            </a>
 
-            <div class="member-profile-avatar-placeholder">
-                {{ member.name[0]|upper }}
+        </div>
+
+    </header>
+
+
+    <!-- =================================================
+         IDENTITÉ PRINCIPALE
+         ================================================= -->
+
+    <section class="dossier-identity">
+
+        <div class="dossier-photo">
+
+            {% if member.photo_url %}
+
+                <img
+                    src="{{ member.photo_url }}"
+                    alt="Photo de {{ member.name }}"
+                >
+
+            {% else %}
+
+                <div class="dossier-photo-placeholder">
+                    {{ member.name[:1]|upper }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="dossier-identity-info">
+
+            <span class="dossier-label">
+                MEMBRE DE LA LOGE
+            </span>
+
+            <h2>{{ member.name }}</h2>
+
+            <p class="dossier-grade">
+                {{ member.grade or "Grade non renseigné" }}
+            </p>
+
+            <div class="dossier-identity-tags">
+
+                <span>
+                    {{ member.matricule }}
+                </span>
+
+                <span>
+                    {{ member.role or "Membre" }}
+                </span>
+
+                <span class="status-tag
+                    {% if member.status == 'Actif' %}
+                        status-active
+                    {% else %}
+                        status-inactive
+                    {% endif %}
+                ">
+                    {{ member.status or "Non renseigné" }}
+                </span>
+
             </div>
 
-        {% endif %}
+        </div>
 
-    </div>
+    </section>
 
 
-    <div class="member-profile-identity">
+    <!-- =================================================
+         1. IDENTITÉ CIVILE
+         ================================================= -->
 
-        <p class="eyebrow">
-            Respectable Loge Mixte VIDELINA
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>01</span>
+            <div>
+                <h2>Identité civile</h2>
+                <p>Informations personnelles du membre</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field">
+                <span>Nom complet</span>
+                <strong>{{ member.name or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date de naissance</span>
+                <strong>{{ member.date_naissance or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Lieu de naissance</span>
+                <strong>{{ member.lieu_naissance or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Sexe</span>
+                <strong>{{ member.sexe or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Nationalité</span>
+                <strong>{{ member.nationalite or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>État civil</span>
+                <strong>{{ member.etat_civil or "Non renseigné" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         2. COORDONNÉES PERSONNELLES
+         ================================================= -->
+
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>02</span>
+            <div>
+                <h2>Coordonnées personnelles</h2>
+                <p>Adresse et moyens de communication</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Adresse personnelle</span>
+                <strong>{{ member.adresse or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Commune</span>
+                <strong>{{ member.commune or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Département</span>
+                <strong>{{ member.departement or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Téléphone principal</span>
+                <strong>{{ member.telephone or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Téléphone secondaire</span>
+                <strong>{{ member.telephone_secondaire or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Adresse e-mail</span>
+                <strong>{{ member.email or "Non renseignée" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         3. SITUATION PROFESSIONNELLE
+         ================================================= -->
+
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>03</span>
+            <div>
+                <h2>Situation professionnelle</h2>
+                <p>Activité et environnement professionnel</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field">
+                <span>Profession</span>
+                <strong>{{ member.profession or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Employeur</span>
+                <strong>{{ member.employeur or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Fonction professionnelle</span>
+                <strong>{{ member.fonction_professionnelle or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Téléphone professionnel</span>
+                <strong>{{ member.telephone_professionnel or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Adresse professionnelle</span>
+                <strong>{{ member.adresse_professionnelle or "Non renseignée" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         4. PARCOURS MAÇONNIQUE
+         ================================================= -->
+
+    <section class="dossier-section dossier-masonic">
+
+        <div class="dossier-section-heading">
+            <span>04</span>
+            <div>
+                <h2>Parcours maçonnique</h2>
+                <p>Historique initiatique et évolution dans l'Ordre</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field">
+                <span>Loge d'initiation</span>
+                <strong>{{ member.loge_initiation or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Loge d'origine</span>
+                <strong>{{ member.loge_origine or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date d'affiliation</span>
+                <strong>{{ member.date_affiliation or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date d'initiation</span>
+                <strong>{{ member.date_initiation or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date d'augmentation de salaire</span>
+                <strong>{{ member.date_augmentation or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date d'élévation</span>
+                <strong>{{ member.date_elevation or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Grade actuel</span>
+                <strong>{{ member.grade or "Non renseigné" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         5. RESPONSABILITÉS MAÇONNIQUES
+         ================================================= -->
+
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>05</span>
+            <div>
+                <h2>Responsabilités maçonniques</h2>
+                <p>Fonctions exercées au sein de l'Ordre</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid dossier-grid-single">
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Fonctions actuelles</span>
+                <strong class="dossier-multiline">
+                    {{ member.fonctions_actuelles or "Aucune information renseignée" }}
+                </strong>
+            </div>
+
+            <div class="dossier-field dossier-field-wide">
+                <span>Anciennes fonctions</span>
+                <strong class="dossier-multiline">
+                    {{ member.anciennes_fonctions or "Aucune information renseignée" }}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         6. INFORMATIONS ADMINISTRATIVES
+         ================================================= -->
+
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>06</span>
+            <div>
+                <h2>Informations administratives</h2>
+                <p>Identification et suivi du membre</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field">
+                <span>Matricule</span>
+                <strong>{{ member.matricule }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Date d'inscription</span>
+                <strong>{{ member.date_inscription or "Non renseignée" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Statut du compte</span>
+                <strong>{{ member.status or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Qualité</span>
+                <strong>{{ member.role or "Non renseignée" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         7. CONTACT D'URGENCE
+         ================================================= -->
+
+    <section class="dossier-section">
+
+        <div class="dossier-section-heading">
+            <span>07</span>
+            <div>
+                <h2>Contact d'urgence</h2>
+                <p>Personne à contacter en cas de nécessité</p>
+            </div>
+        </div>
+
+        <div class="dossier-grid">
+
+            <div class="dossier-field">
+                <span>Nom du contact</span>
+                <strong>{{ member.contact_urgence_nom or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Téléphone</span>
+                <strong>{{ member.contact_urgence_telephone or "Non renseigné" }}</strong>
+            </div>
+
+            <div class="dossier-field">
+                <span>Relation avec le membre</span>
+                <strong>{{ member.contact_urgence_relation or "Non renseignée" }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         PIED DU DOSSIER
+         ================================================= -->
+
+    <footer class="dossier-footer">
+
+        <p>
+            RESPECTABLE LOGE MIXTE VIDELINA #1
         </p>
 
-        <h2>
-            {{ member.name }}
-        </h2>
-
-        <p class="member-matricule">
-            RLMV-{{ "%05d"|format(member.id) }}
-        </p>
-
-        <span class="badge {{ member.status|lower }}">
-            {{ member.status }}
+        <span>
+            In omnibus et per omnia Luceamus
         </span>
 
-    </div>
+        <small>
+            Document administratif confidentiel
+        </small>
+
+    </footer>
 
 </div>
-
-
-<!-- =====================================================
-     INFORMATIONS GÉNÉRALES
-     ===================================================== -->
-
-<div class="member-profile-section">
-
-    <p class="eyebrow">
-        INFORMATIONS DU MEMBRE
-    </p>
-
-    <h3>
-        Identité et fonction
-    </h3>
-
-    <div class="member-profile-grid">
-
-        <div class="member-info">
-
-            <span>Nom complet</span>
-
-            <strong>
-                {{ member.name }}
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Matricule</span>
-
-            <strong>
-                RLMV-{{ "%05d"|format(member.id) }}
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Adresse e-mail</span>
-
-            <strong>
-                {{ member.email }}
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Fonction</span>
-
-            <strong>
-                {{ member.role }}
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Grade</span>
-
-            <strong>
-                {{ member.grade }}
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Statut</span>
-
-            <strong>
-                {{ member.status }}
-            </strong>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
-     PARCOURS INITIATIQUE
-     ===================================================== -->
-
-<div class="member-profile-section">
-
-    <p class="eyebrow">
-        PARCOURS INITIATIQUE
-    </p>
-
-    <h3>
-        Dates maçonniques
-    </h3>
-
-
-    <div class="member-profile-grid">
-
-        <div class="member-info">
-
-            <span>Date d'initiation</span>
-
-            <strong>
-
-                {% if member.date_initiation %}
-
-                    {{ member.date_initiation.strftime('%d/%m/%Y') }}
-
-                {% else %}
-
-                    Non renseignée
-
-                {% endif %}
-
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Date d'augmentation</span>
-
-            <strong>
-
-                {% if member.date_augmentation %}
-
-                    {{ member.date_augmentation.strftime('%d/%m/%Y') }}
-
-                {% else %}
-
-                    Non renseignée
-
-                {% endif %}
-
-            </strong>
-
-        </div>
-
-
-        <div class="member-info">
-
-            <span>Date d'élévation</span>
-
-            <strong>
-
-                {% if member.date_elevation %}
-
-                    {{ member.date_elevation.strftime('%d/%m/%Y') }}
-
-                {% else %}
-
-                    Non renseignée
-
-                {% endif %}
-
-            </strong>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
-     ACTIONS
-     ===================================================== -->
-
-<div class="member-profile-actions">
-
-    <a
-        href="{{ url_for('modifier_membre', member_id=member.id) }}"
-        class="btn btn-primary"
-    >
-        ✏️ Modifier le membre
-    </a>
-
-
-    <a
-        href="{{ url_for('manage_members') }}"
-        class="btn btn-secondary"
-    >
-        ← Retour aux membres
-    </a>
-
-</div>
-
-</section>
 
 {% endblock %}
