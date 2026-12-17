@@ -387,3 +387,62 @@
     }
 
 }
+
+/* =========================================================
+   EXPORTATION EXCEL ET PDF
+   ========================================================= */
+
+.member-export-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.export-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.export-excel {
+    background: #e5f1e8;
+    color: #205a38;
+    border: 1px solid #b9d5c0;
+}
+
+.export-excel:hover {
+    background: #205a38;
+    color: white;
+}
+
+.export-pdf {
+    background: #f6e5e3;
+    color: #87382d;
+    border: 1px solid #e5c1bc;
+}
+
+.export-pdf:hover {
+    background: #87382d;
+    color: white;
+}
+
+@media (max-width: 650px) {
+
+    .member-export-actions {
+        width: 100%;
+    }
+
+    .export-button {
+        flex: 1;
+    }
+
+}

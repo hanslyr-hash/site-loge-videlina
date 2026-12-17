@@ -640,17 +640,41 @@ Gestion des membres
 <!-- ANNUAIRE DES MEMBRES -->
 <!-- ===================================================== -->
 
+<!-- ===================================================== -->
+<!-- ANNUAIRE DES MEMBRES -->
+<!-- ===================================================== -->
+
 <section class="panel table-panel">
 
     <div class="panel-title">
 
-        <h2>
-            Annuaire des membres
-        </h2>
+        <div>
+            <h2>Annuaire des membres</h2>
 
-        <span>
-            {{ members|length }} inscrit(s)
-        </span>
+            <span>
+                {{ members|length }} inscrit(s)
+            </span>
+        </div>
+
+        <div class="member-export-actions">
+
+            <a
+                href="{{ url_for('export_members_excel', q=search) }}"
+                class="export-button export-excel"
+            >
+                <span aria-hidden="true">▦</span>
+                Exporter Excel
+            </a>
+
+            <a
+                href="{{ url_for('export_members_pdf', q=search) }}"
+                class="export-button export-pdf"
+            >
+                <span aria-hidden="true">▤</span>
+                Exporter PDF
+            </a>
+
+        </div>
 
     </div>
 

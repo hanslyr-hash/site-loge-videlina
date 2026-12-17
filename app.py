@@ -50,6 +50,48 @@ from werkzeug.security import (
 
 from werkzeug.utils import secure_filename
 
+# =========================================================
+# EXPORTATION EXCEL
+# =========================================================
+
+from openpyxl import Workbook
+from openpyxl.styles import (
+    Font,
+    PatternFill,
+    Alignment,
+    Border,
+    Side,
+)
+from openpyxl.utils import get_column_letter
+from openpyxl.drawing.image import Image as ExcelImage
+
+
+# =========================================================
+# EXPORTATION PDF
+# =========================================================
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    Image as PDFImage,
+)
+from xml.sax.saxutils import escape
 
 # =========================================================
 # CONFIGURATION
@@ -2865,6 +2907,1003 @@ def manage_members():
         search=search,
     )
 
+# =========================================================
+# DONNÉES COMMUNES POUR LES EXPORTATIONS
+# =========================================================
+
+def get_members_for_export(search=""):
+
+    database = db()
+
+    query = """
+        SELECT
+            id,
+            name,
+            date_naissance,
+            sexe,
+            telephone,
+            profession,
+            email,
+            role
+        FROM members
+    """
+
+    params = []
+
+    if search:
+
+        pattern = f"%{search}%"
+
+        query += """
+            WHERE
+                name ILIKE %s
+                OR email ILIKE %s
+                OR role ILIKE %s
+                OR grade ILIKE %s
+                OR status ILIKE %s
+        """
+
+        params = [
+            pattern,
+            pattern,
+            pattern,
+            pattern,
+            pattern,
+        ]
+
+    query += " ORDER BY name ASC"
+
+    return database.execute(query, params).fetchall()
+
+# =========================================================
+# IDENTITÉ VISUELLE ET COORDONNÉES OFFICIELLES VIDELINA
+# =========================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+
+LOGO_VIDELINA = STATIC_DIR / "Logo Videlina.png"
+SCEAU_GLTFA = STATIC_DIR / "SCEAU-GLTFA.png"
+SIGNATURE_VIDELINA = STATIC_DIR / "Siyati-Hansly.png"
+
+LOGE_NOM = "RESPECTABLE LOGE MIXTE VIDELINA N° 1"
+LOGE_ORIENT = "Orient de Terrier-Rouge"
+LOGE_OBEDIENCE = (
+    "Grande Loge Traditionnelle Française et des Amériques (GLTFA)"
+)
+
+LOGE_DEVISE = "In Omnibus et per Omnia Luceamus"
+
+LOGE_ADRESSE = (
+    "Rue Vidélina, l'autre côté du pont, "
+    "Terrier-Rouge, Nord-Est, Haïti, W.I."
+)
+
+LOGE_TELEPHONES = "+509 4277-3177 / 3123-0043"
+
+LOGE_EMAIL = "respectablelogemixtevidelina@gmail.com"
+
+
+def image_export_disponible(chemin):
+    """Vérifie la disponibilité d'une image officielle."""
+    return chemin.exists() and chemin.is_file()
+
+# =========================================================
+# EXPORTER LA LISTE DES MEMBRES EN EXCEL
+# =========================================================
+
+# =========================================================
+# EXPORTER LA LISTE DES MEMBRES EN EXCEL
+# =========================================================
+
+@app.route("/membres/exporter/excel")
+@login_required
+@admin_required
+def export_members_excel():
+
+    search = request.args.get("q", "").strip()
+    members = get_members_for_export(search)
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "Membres VIDELINA"
+
+    # =====================================================
+    # PALETTE INSTITUTIONNELLE
+    # =====================================================
+
+    BORDEAUX = "6E0202"
+    OR = "B68A3D"
+    CREME = "F6F2E9"
+    BLANC = "FFFFFF"
+    GRIS = "666666"
+
+    # =====================================================
+    # CONFIGURATION GÉNÉRALE
+    # =====================================================
+
+    sheet.sheet_view.showGridLines = False
+
+    column_widths = {
+        "A": 19,
+        "B": 30,
+        "C": 21,
+        "D": 14,
+        "E": 21,
+        "F": 27,
+        "G": 36,
+        "H": 25,
+    }
+
+    for column, width in column_widths.items():
+        sheet.column_dimensions[column].width = width
+
+    # =====================================================
+    # LOGOS OFFICIELS
+    # =====================================================
+
+    if image_export_disponible(LOGO_VIDELINA):
+
+        logo = ExcelImage(str(LOGO_VIDELINA))
+        logo.width = 100
+        logo.height = 100
+
+        sheet.add_image(logo, "A1")
+
+    if image_export_disponible(SCEAU_GLTFA):
+
+        sceau = ExcelImage(str(SCEAU_GLTFA))
+        sceau.width = 95
+        sceau.height = 95
+
+        sheet.add_image(sceau, "H1")
+
+    # =====================================================
+    # EN-TÊTE INSTITUTIONNEL
+    # =====================================================
+
+    sheet.merge_cells("B1:G1")
+    sheet["B1"] = LOGE_NOM
+
+    sheet["B1"].font = Font(
+        name="Arial",
+        size=15,
+        bold=True,
+        color=BORDEAUX,
+    )
+
+    sheet["B1"].alignment = Alignment(
+        horizontal="center",
+        vertical="center",
+        wrap_text=True,
+    )
+
+    sheet.merge_cells("B2:G2")
+    sheet["B2"] = LOGE_ORIENT
+
+    sheet["B2"].font = Font(
+        name="Arial",
+        size=11,
+        bold=True,
+        color=OR,
+    )
+
+    sheet["B2"].alignment = Alignment(horizontal="center")
+
+    sheet.merge_cells("B3:G3")
+    sheet["B3"] = LOGE_OBEDIENCE
+
+    sheet["B3"].font = Font(
+        name="Arial",
+        size=9,
+        italic=True,
+        color=GRIS,
+    )
+
+    sheet["B3"].alignment = Alignment(
+        horizontal="center",
+        wrap_text=True,
+    )
+
+    sheet.merge_cells("B4:G4")
+    sheet["B4"] = LOGE_DEVISE
+
+    sheet["B4"].font = Font(
+        name="Arial",
+        size=11,
+        bold=True,
+        italic=True,
+        color=BORDEAUX,
+    )
+
+    sheet["B4"].alignment = Alignment(horizontal="center")
+
+    sheet.row_dimensions[1].height = 30
+    sheet.row_dimensions[2].height = 23
+    sheet.row_dimensions[3].height = 25
+    sheet.row_dimensions[4].height = 25
+
+    # =====================================================
+    # COORDONNÉES OFFICIELLES
+    # =====================================================
+
+    sheet.merge_cells("A5:H5")
+
+    sheet["A5"] = LOGE_ADRESSE
+
+    sheet["A5"].font = Font(
+        name="Arial",
+        size=9,
+        color=GRIS,
+    )
+
+    sheet["A5"].alignment = Alignment(horizontal="center")
+
+    sheet.merge_cells("A6:H6")
+
+    sheet["A6"] = (
+        f"Tél. : {LOGE_TELEPHONES}  |  "
+        f"Email : {LOGE_EMAIL}"
+    )
+
+    sheet["A6"].font = Font(
+        name="Arial",
+        size=9,
+        color=GRIS,
+    )
+
+    sheet["A6"].alignment = Alignment(
+        horizontal="center",
+        wrap_text=True,
+    )
+
+    # =====================================================
+    # DATE ET EFFECTIF
+    # =====================================================
+
+    sheet.merge_cells("A8:H8")
+
+    sheet["A8"] = (
+        "ANNUAIRE OFFICIEL DES MEMBRES\n"
+        f"Date d'édition : {datetime.now().strftime('%d/%m/%Y à %H:%M')} "
+        f"| Effectif : {len(members)} membre(s)"
+    )
+
+    sheet["A8"].font = Font(
+        name="Arial",
+        size=11,
+        bold=True,
+        color=BLANC,
+    )
+
+    sheet["A8"].fill = PatternFill(
+        "solid",
+        fgColor=BORDEAUX,
+    )
+
+    sheet["A8"].alignment = Alignment(
+        horizontal="center",
+        vertical="center",
+        wrap_text=True,
+    )
+
+    sheet.row_dimensions[8].height = 38
+
+    # =====================================================
+    # EN-TÊTES DU TABLEAU
+    # =====================================================
+
+    headers = [
+        "Matricule",
+        "Nom complet",
+        "Date de naissance",
+        "Sexe",
+        "Téléphone",
+        "Profession",
+        "Adresse e-mail",
+        "Fonction en Loge",
+    ]
+
+    header_row = 10
+
+    for column, header in enumerate(headers, start=1):
+
+        cell = sheet.cell(
+            row=header_row,
+            column=column,
+            value=header,
+        )
+
+        cell.font = Font(
+            name="Arial",
+            size=10,
+            bold=True,
+            color=BLANC,
+        )
+
+        cell.fill = PatternFill(
+            "solid",
+            fgColor=BORDEAUX,
+        )
+
+        cell.alignment = Alignment(
+            horizontal="center",
+            vertical="center",
+            wrap_text=True,
+        )
+
+    sheet.row_dimensions[header_row].height = 32
+
+    # =====================================================
+    # DONNÉES DES MEMBRES
+    # =====================================================
+
+    for row_number, member in enumerate(members, start=11):
+
+        date_value = member["date_naissance"]
+
+        if isinstance(date_value, datetime):
+            date_value = date_value.date()
+
+        matricule = f"RLMV-{member['id']:05d}"
+
+        values = [
+            matricule,
+            member["name"] or "",
+            date_value,
+            member["sexe"] or "",
+            member["telephone"] or "",
+            member["profession"] or "",
+            member["email"] or "",
+            member["role"] or "",
+        ]
+
+        for column, value in enumerate(values, start=1):
+
+            if isinstance(value, str) and value.startswith(
+                ("=", "+", "-", "@")
+            ):
+                value = "'" + value
+
+            cell = sheet.cell(
+                row=row_number,
+                column=column,
+                value=value,
+            )
+
+            cell.font = Font(
+                name="Arial",
+                size=10,
+                color="333333",
+            )
+
+            cell.alignment = Alignment(
+                vertical="center",
+                wrap_text=True,
+            )
+
+            if column == 3 and value:
+                cell.number_format = "DD/MM/YYYY"
+
+            if row_number % 2 == 0:
+
+                cell.fill = PatternFill(
+                    "solid",
+                    fgColor=CREME,
+                )
+
+        sheet.row_dimensions[row_number].height = 27
+
+    # =====================================================
+    # BORDURES DU TABLEAU
+    # =====================================================
+
+    thin_border = Border(
+        bottom=Side(
+            style="thin",
+            color="D9CFBF",
+        )
+    )
+
+    for row in sheet.iter_rows(
+        min_row=header_row,
+        max_row=sheet.max_row,
+        min_col=1,
+        max_col=8,
+    ):
+
+        for cell in row:
+            cell.border = thin_border
+
+    # =====================================================
+    # SIGNATURE OFFICIELLE
+    # =====================================================
+
+    signature_row = sheet.max_row + 3
+
+    if image_export_disponible(SIGNATURE_VIDELINA):
+
+        signature = ExcelImage(str(SIGNATURE_VIDELINA))
+        signature.width = 150
+        signature.height = 65
+
+        sheet.add_image(
+            signature,
+            f"G{signature_row}",
+        )
+
+    sheet.merge_cells(
+        start_row=signature_row + 5,
+        start_column=6,
+        end_row=signature_row + 5,
+        end_column=8,
+    )
+
+    sheet.cell(
+        row=signature_row + 5,
+        column=6,
+        value="Signature et authentification",
+    )
+
+    sheet.cell(
+        row=signature_row + 5,
+        column=6,
+    ).font = Font(
+        name="Arial",
+        size=9,
+        bold=True,
+        color=BORDEAUX,
+    )
+
+    sheet.cell(
+        row=signature_row + 5,
+        column=6,
+    ).alignment = Alignment(horizontal="center")
+
+    # =====================================================
+    # FINITIONS ET IMPRESSION
+    # =====================================================
+
+    sheet.freeze_panes = "A11"
+
+    if sheet.max_row >= header_row:
+        sheet.auto_filter.ref = (
+            f"A{header_row}:H{11 + len(members) - 1}"
+            if members else f"A{header_row}:H{header_row}"
+        )
+
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+
+    sheet.sheet_properties.pageSetUpPr.fitToPage = True
+
+    sheet.page_margins.left = 0.25
+    sheet.page_margins.right = 0.25
+    sheet.page_margins.top = 0.5
+    sheet.page_margins.bottom = 0.5
+
+    sheet.print_title_rows = "1:10"
+    sheet.print_area = f"A1:H{signature_row + 5}"
+
+    # =====================================================
+    # GÉNÉRATION DU FICHIER
+    # =====================================================
+
+    output = BytesIO()
+
+    workbook.save(output)
+    output.seek(0)
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name="Annuaire_Membres_VIDELINA.xlsx",
+        mimetype=(
+            "application/vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        ),
+    )
+
+
+# =========================================================
+# EXPORTER LA LISTE DES MEMBRES EN PDF
+# =========================================================
+
+@app.route("/membres/exporter/pdf")
+@login_required
+@admin_required
+def export_members_pdf():
+
+    search = request.args.get("q", "").strip()
+    members = get_members_for_export(search)
+
+    output = BytesIO()
+
+    document = SimpleDocTemplate(
+        output,
+        pagesize=landscape(A4),
+        rightMargin=8 * mm,
+        leftMargin=8 * mm,
+        topMargin=8 * mm,
+        bottomMargin=20 * mm,
+        title="Annuaire officiel des membres VIDELINA",
+        author=LOGE_NOM,
+    )
+
+    styles = getSampleStyleSheet()
+
+    # =====================================================
+    # STYLES
+    # =====================================================
+
+    title_style = ParagraphStyle(
+        "VidelinaTitle",
+        parent=styles["Title"],
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        leading=17,
+        textColor=colors.HexColor("#6E0202"),
+        alignment=TA_CENTER,
+        spaceAfter=3,
+    )
+
+    subtitle_style = ParagraphStyle(
+        "VidelinaSubtitle",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=10,
+        textColor=colors.HexColor("#B68A3D"),
+        alignment=TA_CENTER,
+        spaceAfter=3,
+    )
+
+    obedience_style = ParagraphStyle(
+        "VidelinaObedience",
+        parent=styles["Normal"],
+        fontName="Helvetica-Oblique",
+        fontSize=8,
+        textColor=colors.HexColor("#555555"),
+        alignment=TA_CENTER,
+        spaceAfter=3,
+    )
+
+    motto_style = ParagraphStyle(
+        "VidelinaMotto",
+        parent=styles["Normal"],
+        fontName="Helvetica-BoldOblique",
+        fontSize=9,
+        textColor=colors.HexColor("#6E0202"),
+        alignment=TA_CENTER,
+        spaceAfter=4,
+    )
+
+    contact_style = ParagraphStyle(
+        "VidelinaContact",
+        parent=styles["Normal"],
+        fontSize=7,
+        leading=10,
+        textColor=colors.HexColor("#555555"),
+        alignment=TA_CENTER,
+    )
+
+    info_style = ParagraphStyle(
+        "VidelinaInfo",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=9,
+        textColor=colors.white,
+        alignment=TA_CENTER,
+        leading=12,
+    )
+
+    header_style = ParagraphStyle(
+        "VidelinaHeader",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=7,
+        leading=9,
+        textColor=colors.white,
+        alignment=TA_CENTER,
+    )
+
+    cell_style = ParagraphStyle(
+        "VidelinaCell",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=6.5,
+        leading=8,
+        textColor=colors.HexColor("#333333"),
+        wordWrap="CJK",
+    )
+
+    signature_style = ParagraphStyle(
+        "VidelinaSignature",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8,
+        leading=11,
+        textColor=colors.HexColor("#6E0202"),
+        alignment=TA_CENTER,
+    )
+
+    # =====================================================
+    # CONTENU DU DOCUMENT
+    # =====================================================
+
+    story = []
+
+    # =====================================================
+    # LOGOS ET EN-TÊTE INSTITUTIONNEL
+    # =====================================================
+
+    logo_cell = ""
+
+    if image_export_disponible(LOGO_VIDELINA):
+
+        logo_cell = PDFImage(
+            str(LOGO_VIDELINA),
+            width=25 * mm,
+            height=25 * mm,
+            kind="proportional",
+        )
+
+    sceau_cell = ""
+
+    if image_export_disponible(SCEAU_GLTFA):
+
+        sceau_cell = PDFImage(
+            str(SCEAU_GLTFA),
+            width=25 * mm,
+            height=25 * mm,
+            kind="proportional",
+        )
+
+    institution = [
+
+        Paragraph(
+            escape(LOGE_NOM),
+            title_style,
+        ),
+
+        Paragraph(
+            escape(LOGE_ORIENT),
+            subtitle_style,
+        ),
+
+        Paragraph(
+            escape(LOGE_OBEDIENCE),
+            obedience_style,
+        ),
+
+        Paragraph(
+            escape(LOGE_DEVISE),
+            motto_style,
+        ),
+
+        Paragraph(
+            escape(LOGE_ADRESSE),
+            contact_style,
+        ),
+
+        Paragraph(
+            f"Tél. : {escape(LOGE_TELEPHONES)}"
+            f"<br/>Courriel : {escape(LOGE_EMAIL)}",
+            contact_style,
+        ),
+
+    ]
+
+    header_table = Table(
+        [[logo_cell, institution, sceau_cell]],
+        colWidths=[
+            30 * mm,
+            225 * mm,
+            30 * mm,
+        ],
+        rowHeights=[30 * mm],
+        hAlign="CENTER",
+    )
+
+    header_table.setStyle(
+        TableStyle([
+
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+
+            ("LEFTPADDING", (0, 0), (-1, -1), 2),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 2),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 2),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+
+        ])
+    )
+
+    story.append(header_table)
+    story.append(Spacer(1, 4 * mm))
+
+    # =====================================================
+    # TITRE DU DOCUMENT
+    # =====================================================
+
+    info_table = Table(
+        [[
+            Paragraph(
+                (
+                    "ANNUAIRE OFFICIEL DES MEMBRES"
+                    "<br/>"
+                    f"Date d'édition : "
+                    f"{datetime.now().strftime('%d/%m/%Y à %H:%M')}"
+                    f" &nbsp; | &nbsp; "
+                    f"Effectif : {len(members)} membre(s)"
+                ),
+                info_style,
+            )
+        ]],
+        colWidths=[285 * mm],
+    )
+
+    info_table.setStyle(
+        TableStyle([
+
+            ("BACKGROUND", (0, 0), (-1, -1),
+             colors.HexColor("#6E0202")),
+
+            ("BOX", (0, 0), (-1, -1), 0.7,
+             colors.HexColor("#B68A3D")),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 7),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+
+        ])
+    )
+
+    story.append(info_table)
+    story.append(Spacer(1, 4 * mm))
+
+    # =====================================================
+    # TABLEAU DES MEMBRES
+    # =====================================================
+
+    headers = [
+        "Matricule",
+        "Nom complet",
+        "Date de naissance",
+        "Sexe",
+        "Téléphone",
+        "Profession",
+        "Adresse e-mail",
+        "Fonction en Loge",
+    ]
+
+    table_data = [[
+        Paragraph(escape(header), header_style)
+        for header in headers
+    ]]
+
+    for member in members:
+
+        date_value = member["date_naissance"]
+
+        if isinstance(date_value, datetime):
+            date_value = date_value.date()
+
+        date_text = (
+            date_value.strftime("%d/%m/%Y")
+            if date_value
+            else ""
+        )
+
+        values = [
+            f"RLMV-{member['id']:05d}",
+            member["name"] or "",
+            date_text,
+            member["sexe"] or "",
+            member["telephone"] or "",
+            member["profession"] or "",
+            member["email"] or "",
+            member["role"] or "",
+        ]
+
+        table_data.append([
+
+            Paragraph(
+                escape(str(value)),
+                cell_style,
+            )
+
+            for value in values
+
+        ])
+
+    column_widths = [
+        20 * mm,
+        43 * mm,
+        26 * mm,
+        16 * mm,
+        24 * mm,
+        38 * mm,
+        50 * mm,
+        60 * mm,
+    ]
+
+    table = Table(
+        table_data,
+        colWidths=column_widths,
+        repeatRows=1,
+        hAlign="CENTER",
+    )
+
+    table.setStyle(
+        TableStyle([
+
+            ("BACKGROUND", (0, 0), (-1, 0),
+             colors.HexColor("#6E0202")),
+
+            ("TEXTCOLOR", (0, 0), (-1, 0),
+             colors.white),
+
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+
+            ("ALIGN", (0, 0), (-1, 0), "CENTER"),
+
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                colors.white,
+                colors.HexColor("#F6F2E9"),
+            ]),
+
+            ("GRID", (0, 0), (-1, -1), 0.35,
+             colors.HexColor("#D9CFBF")),
+
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+
+        ])
+    )
+
+    story.append(table)
+
+    # =====================================================
+    # SIGNATURE OFFICIELLE
+    # =====================================================
+
+    story.append(Spacer(1, 8 * mm))
+
+    signature_image = ""
+
+    if image_export_disponible(SIGNATURE_VIDELINA):
+
+        signature_image = PDFImage(
+            str(SIGNATURE_VIDELINA),
+            width=38 * mm,
+            height=17 * mm,
+            kind="proportional",
+        )
+
+    signature_content = [
+
+        Paragraph(
+            "Pour authentification",
+            signature_style,
+        ),
+
+        Spacer(1, 1 * mm),
+
+    ]
+
+    if signature_image:
+        signature_content.append(signature_image)
+
+    signature_content.append(
+        Paragraph(
+            "Signature autorisée",
+            signature_style,
+        )
+    )
+
+    signature_table = Table(
+        [
+            ["", signature_content],
+        ],
+        colWidths=[
+            190 * mm,
+            90 * mm,
+        ],
+    )
+
+    signature_table.setStyle(
+        TableStyle([
+
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+
+            ("LINEABOVE", (1, 0), (1, 0), 0.8,
+             colors.HexColor("#B68A3D")),
+
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+
+        ])
+    )
+
+    story.append(signature_table)
+
+    # =====================================================
+    # PIED DE PAGE
+    # =====================================================
+
+    def footer(canvas, doc):
+
+        canvas.saveState()
+
+        page_width, page_height = landscape(A4)
+
+        canvas.setStrokeColor(
+            colors.HexColor("#B68A3D")
+        )
+
+        canvas.setLineWidth(0.6)
+
+        canvas.line(
+            8 * mm,
+            13 * mm,
+            page_width - 8 * mm,
+            13 * mm,
+        )
+
+        canvas.setFont("Helvetica-Bold", 7)
+
+        canvas.setFillColor(
+            colors.HexColor("#6E0202")
+        )
+
+        canvas.drawString(
+            8 * mm,
+            8 * mm,
+            "RESPECTABLE LOGE MIXTE VIDELINA N° 1",
+        )
+
+        canvas.setFont("Helvetica-Oblique", 7)
+
+        canvas.drawCentredString(
+            page_width / 2,
+            8 * mm,
+            LOGE_DEVISE,
+        )
+
+        canvas.setFont("Helvetica", 7)
+
+        canvas.drawRightString(
+            page_width - 8 * mm,
+            8 * mm,
+            f"Page {doc.page}",
+        )
+
+        canvas.restoreState()
+
+    # =====================================================
+    # CONSTRUCTION DU DOCUMENT
+    # =====================================================
+
+    document.build(
+        story,
+        onFirstPage=footer,
+        onLaterPages=footer,
+    )
+
+    output.seek(0)
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name="Annuaire_Membres_VIDELINA.pdf",
+        mimetype="application/pdf",
+    )
 
 # =========================================================
 # DOSSIER COMPLET D'UN MEMBRE
