@@ -35,23 +35,37 @@ Dossier individuel du membre
             </p>
         </div>
 
-        <div class="dossier-actions">
+       <div class="dossier-actions">
 
-            <a
-                href="{{ url_for('modifier_membre', member_id=member.id) }}"
-                class="dossier-button dossier-button-primary"
-            >
-                Modifier le dossier
-            </a>
+    <a
+        href="{{ url_for('modifier_membre', member_id=member.id) }}"
+        class="dossier-button dossier-button-primary"
+    >
+        Modifier le dossier
+    </a>
 
-            <a
-                href="{{ url_for('manage_members') }}"
-                class="dossier-button"
-            >
-                Retour aux membres
-            </a>
+    <form
+        method="POST"
+        action="{{ url_for('admin_reset_member_password', member_id=member.id) }}"
+        onsubmit="return confirm('Confirmer la réinitialisation du mot de passe de ce membre ?');"
+    >
 
-        </div>
+        <button
+            type="submit"
+            class="dossier-button dossier-button-password"
+        >
+            🔐 Réinitialiser le mot de passe
+        </button>
+    </form>
+
+    <a
+        href="{{ url_for('manage_members') }}"
+        class="dossier-button"
+    >
+        Retour aux membres
+    </a>
+
+</div>
 
     </header>
 

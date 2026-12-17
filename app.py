@@ -319,6 +319,18 @@ def initialise():
         """
     )
 
+        # -----------------------------------------------------
+    # SÉCURITÉ — RÉINITIALISATION DU MOT DE PASSE
+    # -----------------------------------------------------
+
+    database.execute(
+        """
+        ALTER TABLE members
+        ADD COLUMN IF NOT EXISTS must_change_password
+        BOOLEAN NOT NULL DEFAULT FALSE
+        """
+    )
+
     # =========================================================
     # MIGRATION — DONNÉES MEMBRES
     # =========================================================
@@ -1109,7 +1121,7 @@ def supabase_is_configured():
 
 
 # =========================================================
-# AUTHENTIFICATION
+# PROTECTION DES PAGES MEMBRES
 # =========================================================
 
 def login_required(view):
@@ -1117,25 +1129,61 @@ def login_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):
 
+        # Vérifier la connexion
         if "member_id" not in session:
 
             flash(
                 "Veuillez vous connecter.",
-                "error",
+                "error"
             )
 
-            return redirect(
-                url_for("login")
-            )
+            return redirect(url_for("login"))
 
-        return view(
-            *args,
-            **kwargs
-        )
+        # Vérifier l'obligation de changer le mot de passe
+        if request.endpoint not in (
+            "change_password",
+            "logout"
+        ):
+
+            member = db().execute(
+                """
+                SELECT must_change_password
+                FROM members
+                WHERE id = %s
+                """,
+                (session["member_id"],)
+            ).fetchone()
+
+            if not member:
+
+                session.clear()
+
+                flash(
+                    "Votre compte est introuvable.",
+                    "error"
+                )
+
+                return redirect(url_for("login"))
+
+            if member["must_change_password"]:
+
+                flash(
+                    "Vous devez modifier votre mot de passe provisoire avant de continuer.",
+                    "warning"
+                )
+
+                return redirect(
+                    url_for("change_password")
+                )
+
+        return view(*args, **kwargs)
 
     return wrapper
 
 
+# =========================================================
+# PROTECTION DE L'ADMINISTRATION
+# =========================================================
 def admin_required(view):
 
     @wraps(view)
@@ -1868,12 +1916,24 @@ def login():
             session.update(
                 member_id=member["id"],
                 member_name=member["name"],
-                member_role=member["role"],
+                member_role=member["role"]
             )
 
-            return redirect(
-                url_for("dashboard")
-            )
+            # -----------------------------------------------------
+            # CONTRÔLER LE MOT DE PASSE PROVISOIRE
+            # -----------------------------------------------------
+
+            if member.get("must_change_password", False):
+
+                flash(
+                    "Votre mot de passe a été réinitialisé. "
+                    "Veuillez en choisir un nouveau pour accéder à votre espace.",
+                    "warning"
+                )
+
+                return redirect(url_for("change_password"))
+
+            return redirect(url_for("dashboard"))
 
         flash(
             "Adresse e-mail, mot de passe incorrect ou compte inactif.",
@@ -2264,18 +2324,15 @@ def change_password():
     if request.method == "POST":
 
         old_password = request.form.get(
-            "ancien_mot_de_passe",
-            "",
+            "ancien_mot_de_passe", ""
         )
 
         new_password = request.form.get(
-            "nouveau_mot_de_passe",
-            "",
+            "nouveau_mot_de_passe", ""
         )
 
         confirmation = request.form.get(
-            "confirmation",
-            "",
+            "confirmation", ""
         )
 
         member = db().execute(
@@ -2289,14 +2346,9 @@ def change_password():
 
         if not member:
 
-            flash(
-                "Membre introuvable.",
-                "error",
-            )
+            flash("Membre introuvable.", "error")
 
-            return redirect(
-                url_for("dashboard")
-            )
+            return redirect(url_for("dashboard"))
 
         if not check_password_hash(
             member["password_hash"],
@@ -2308,9 +2360,7 @@ def change_password():
                 "error",
             )
 
-            return render_template(
-                "change_password.html"
-            )
+            return render_template("change_password.html")
 
         if len(new_password) < 8:
 
@@ -2319,9 +2369,7 @@ def change_password():
                 "error",
             )
 
-            return render_template(
-                "change_password.html"
-            )
+            return render_template("change_password.html")
 
         if new_password != confirmation:
 
@@ -2330,20 +2378,22 @@ def change_password():
                 "error",
             )
 
-            return render_template(
-                "change_password.html"
-            )
+            return render_template("change_password.html")
+
+        # -------------------------------------------------
+        # ENREGISTRER LE NOUVEAU MOT DE PASSE
+        # -------------------------------------------------
 
         db().execute(
             """
             UPDATE members
-            SET password_hash = %s
+            SET
+                password_hash = %s,
+                must_change_password = FALSE
             WHERE id = %s
             """,
             (
-                generate_password_hash(
-                    new_password
-                ),
+                generate_password_hash(new_password),
                 session["member_id"],
             ),
         )
@@ -2355,13 +2405,9 @@ def change_password():
             "success",
         )
 
-        return redirect(
-            url_for("dashboard")
-        )
+        return redirect(url_for("dashboard"))
 
-    return render_template(
-        "change_password.html"
-    )
+    return render_template("change_password.html")
 
 
 # =========================================================
@@ -4942,7 +4988,82 @@ def modifier_membre(member_id):
         ALLOWED_ROLES=ALLOWED_ROLES
     )
 
+# =========================================================
+# RÉINITIALISATION ADMINISTRATIVE DU MOT DE PASSE
+# =========================================================
 
+@app.route(
+    "/membres/<int:member_id>/reinitialiser-mot-de-passe",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def admin_reset_member_password(member_id):
+
+    database = db()
+
+    # -----------------------------------------------------
+    # VÉRIFIER L'EXISTENCE DU MEMBRE
+    # -----------------------------------------------------
+
+    member = database.execute(
+        """
+        SELECT id, name, email
+        FROM members
+        WHERE id = %s
+        """,
+        (member_id,)
+    ).fetchone()
+
+    if not member:
+        flash("Membre introuvable.", "error")
+        return redirect(url_for("manage_members"))
+
+    # -----------------------------------------------------
+    # GÉNÉRER UN MOT DE PASSE PROVISOIRE
+    # -----------------------------------------------------
+
+    temporary_password = secrets.token_urlsafe(12)
+
+    try:
+        password_hash = generate_password_hash(temporary_password)
+
+        database.execute(
+            """
+            UPDATE members
+            SET
+                password_hash = %s,
+                must_change_password = TRUE
+            WHERE id = %s
+            """,
+            (password_hash, member_id)
+        )
+
+        database.commit()
+
+        # -------------------------------------------------
+        # AFFICHER LE MOT DE PASSE SANS LE STOCKER EN SESSION
+        # -------------------------------------------------
+
+        return render_template(
+            "admin_temporary_password.html",
+            member=member,
+            temporary_password=temporary_password
+        )
+
+    except Exception as error:
+        database.rollback()
+
+        print("ERREUR RÉINITIALISATION MOT DE PASSE :", error)
+
+        flash(
+            "Impossible de réinitialiser le mot de passe.",
+            "error"
+        )
+
+        return redirect(
+            url_for("member_detail", member_id=member_id)
+        )
 
 # =========================================================
 # RÉVOQUER UN BADGE

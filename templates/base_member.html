@@ -19,6 +19,9 @@
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/badge.css') }}">
+
+        {% block extra_css %}{% endblock %}
+        
 </head>
 
 <body>
@@ -56,7 +59,7 @@
         </a>
 
 
-        
+
         <button
 
             type="button"
